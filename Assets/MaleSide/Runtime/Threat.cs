@@ -16,10 +16,28 @@ namespace MaleSide
         [ShowNonSerializedField] float lastRoll, effectiveInterval, effectiveSpeed, checkIn;
         protected float NextCheck { get => checkIn; set => checkIn = value; }
         readonly Queue<Vector3> path = new();
+        GhostNavigation navigation;
+        bool commanded;
+        GhostNavigation Navigation => navigation ? navigation : navigation = GetComponent<GhostNavigation>();
         static readonly int Motion = Animator.StringToHash("Motion");
         public abstract void ResetThreat();
         public abstract void Tick(float delta);
-        protected bool Moving => path.Count > 0;
+        protected bool Moving => Navigation ? Navigation.Moving : path.Count > 0;
+
+        // Returns false for unreachable positions; never falls back to walking through walls.
+        public bool MoveTo(Vector3 position)
+        {
+            if (!Navigation || !Navigation.TryMoveTo(position)) return false;
+            commanded = true;
+            return true;
+        }
+
+        public void Simulate(float delta)
+        {
+            if (!commanded) { Tick(delta); return; }
+            // Hold at the commanded position until the next reset/shift restart.
+            Advance(delta);
+        }
 
         protected bool ShouldAct(float delta)
         {
@@ -36,17 +54,21 @@ namespace MaleSide
         public void SetAnimationPaused(bool paused)
         {
             if (animator) animator.speed = paused ? 0 : 1;
+            if (Navigation) Navigation.SetPaused(paused);
         }
 
         protected void ResetPosition(Vector3 position)
         {
             path.Clear();
-            transform.position = position;
+            commanded = false;
+            if (Navigation) Navigation.ResetPosition(position);
+            else transform.position = position;
             if (animator) animator.SetFloat(Motion, 0);
         }
 
         protected void Go(Vector3 destination, Transform[] corners = null)
         {
+            if (Navigation) { Navigation.SetRoute(destination, corners); return; }
             path.Clear();
             if (corners != null)
                 foreach (var corner in corners)
@@ -56,6 +78,7 @@ namespace MaleSide
 
         protected void GoBack(Vector3 destination, Transform[] corners)
         {
+            if (Navigation) { Navigation.SetRoute(destination, corners, true); return; }
             path.Clear();
             if (corners != null)
                 for (int i = corners.Length - 1; i >= 0; i--)
@@ -66,6 +89,12 @@ namespace MaleSide
         protected bool Advance(float delta, float motion = .5f, float speedMultiplier = 1)
         {
             effectiveSpeed = shift.Tuning.Speed(baseSpeed, shift.Hour, shift.Side) * speedMultiplier;
+            if (Navigation)
+            {
+                bool arrived = Navigation.Advance(effectiveSpeed);
+                if (animator) animator.SetFloat(Motion, Navigation.Moving ? motion : 0);
+                return arrived;
+            }
             var remaining = effectiveSpeed * delta;
             while (Moving)
             {

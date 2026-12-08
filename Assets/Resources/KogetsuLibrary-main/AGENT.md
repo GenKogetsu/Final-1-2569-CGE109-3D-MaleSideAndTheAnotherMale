@@ -398,6 +398,20 @@ _timer = 0f;
 ## Project Window Enhancements (Unity 6.6+)
 
 `Editor/ProjectWindow/`: Git overlays using the installed Unity Version Control icons,
-and actual file extensions in the Project Browser. Editor-only; namespace `Kogetsu.Library.Editor`.
+and selectable dot-extension / colored extension badges in the Project Browser (dot-extension is the default). Editor-only; namespace `Kogetsu.Library.Editor`.
 Menus: `Tools > Kogetsu Library > Project Window`; settings: `Preferences > Kogetsu Library > Project Window`.
 See `Editor/ProjectWindow/README.md` for Git state mapping, dependencies, and reflection compatibility.
+Project Window settings: `Tools > Kogetsu Library > Project Window > Settings...`.
+Preserve source name and extension casing; Rename edits only the stem. Badge text is centered white text,
+with colors for the agreed extensions (including workflow files); unknown extensions use gray and their actual text.
+## 3D Transform Tools (0.2.75)
+
+`Editor/TransformTools/`: static-mesh pivot editing and local Freeze Transform;
+Editor-only, namespace `Kogetsu.Library.Editor`. No runtime dependency.
+Scene View: hold D and drag; D+V click/drag for vertex snap; D+X or D+Ctrl/Cmd
+for grid snapping with Unity Move increments. Ctrl/Cmd+Alt+F freezes local TRS.
+Menus: Tools > Kogetsu Library > 3D Transform. Freeze can be rebound in Shortcuts.
+Keep original mesh assets immutable. Generated mesh copies belong to
+`Assets/KogetsuGenerated/TransformTools`; retain files across Undo for safe Redo.
+Validate rigs, child shear and collider compatibility before all mutations.
+See `Editor/TransformTools/README.md` for limitations and persistence details.

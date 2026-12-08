@@ -13,10 +13,14 @@ namespace MaleSide
         [SerializeField] SecurityCamera[] cameras;
         [SerializeField] GameObject briefing, hud, phone, pause, outcome, pursuit, shockPanel;
         [SerializeField] TMP_Text clock, battery, officeHint, cameraName, phase, ventA, ventB, result, reason;
+        [SerializeField] TMP_Text shockLabel, pursuitLabel;
         [SerializeField] Button shock, lockA, lockB;
         [SerializeField] Button[] sides;
         [SerializeField] bool showDebug;
         int cameraIndex, liveIndex = -1;
+        public int CameraIndex => cameraIndex;
+        public SecurityCamera CurrentCamera => cameras[cameraIndex];
+        bool ViewingShockCamera => phaseEnemy.ShockCamera ? CurrentCamera == phaseEnemy.ShockCamera : CurrentCamera.Number == 9;
 
         void LateUpdate()
         {
@@ -28,9 +32,10 @@ namespace MaleSide
             Set(pause, status == ShiftStatus.Paused);
             Set(pursuit, status == ShiftStatus.Pursuit);
             Set(outcome, status is ShiftStatus.Survived or ShiftStatus.Lost);
-            Set(hud, working);
+            Set(hud, working && !viewing);
             Set(phone, viewing);
             SetLive(viewing ? cameraIndex : -1);
+            if (pursuitLabel) pursuitLabel.text = $"{phaseEnemy.LocationName.ToUpperInvariant()}  /  CONTAINMENT LOST";
 
             for (int i = 0; i < sides.Length; i++) sides[i].interactable = i < shift.HighestUnlocked;
             if (!working)
@@ -58,8 +63,9 @@ namespace MaleSide
             if (!viewing) return;
 
             var current = cameras[cameraIndex];
-            cameraName.text = $"CAM {current.Number:00}    /    FLOOR {current.Floor}";
-            Set(shockPanel, current.Number == 9);
+            cameraName.text = $"CAM {current.Number:00}  /  FLOOR {current.Floor}  /  {current.RoomName}";
+            Set(shockPanel, ViewingShockCamera);
+            if (shockLabel) shockLabel.text = $"SHOCK {phaseEnemy.LocationName.ToUpperInvariant()}";
             phase.text = $"Presence phase {phaseEnemy.Phase} / 4";
             shock.interactable = CanShock();
             ShowVent(0, "A", lockA, ventA);
@@ -72,7 +78,7 @@ namespace MaleSide
             foreach (var camera in cameras) camera.Tick(Time.deltaTime);
         }
 
-        bool CanShock() => shift.Working && office.PhoneOpen && cameras[cameraIndex].Number == 9
+        bool CanShock() => shift.Working && office.PhoneOpen && ViewingShockCamera
             && phaseEnemy.Phase is >= 1 and <= 3 && shift.Battery >= shift.Tuning.shockCost;
 
         void ShowVent(int route, string name, Button button, TMP_Text label)

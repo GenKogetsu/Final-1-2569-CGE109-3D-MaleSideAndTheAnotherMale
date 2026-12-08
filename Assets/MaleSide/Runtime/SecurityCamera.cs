@@ -6,6 +6,7 @@ namespace MaleSide
     public sealed class SecurityCamera : MonoBehaviour
     {
         [SerializeField] int number, floor;
+        [SerializeField] string roomName;
         [SerializeField] Camera feed;
         [SerializeField, Range(0, 85)] float sweep = 19;
         [SerializeField, Min(1)] float sweepSeconds = 9;
@@ -16,6 +17,7 @@ namespace MaleSide
 
         public int Number => number;
         public int Floor => floor;
+        public string RoomName => string.IsNullOrEmpty(roomName) ? name : roomName;
 
         public void Tick(float delta)
         {

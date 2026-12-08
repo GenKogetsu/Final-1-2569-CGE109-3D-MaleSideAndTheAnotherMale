@@ -33,6 +33,12 @@ namespace MaleSide
         public bool Simulating => Working || status == ShiftStatus.Pursuit;
 
         void Awake() => SetStatus(ShiftStatus.Briefing);
+        void Start()
+        {
+            int side = MainMenuController.ConsumeSide();
+            if (side > 0) StartSide(side);
+        }
+        public void MainMenu() => MainMenuController.ReturnToMenu();
         void Update() => machine.Update();
 
         public void StartSide(int side)
@@ -119,7 +125,7 @@ namespace MaleSide
             foreach (var threat in threats)
             {
                 if (!Simulating) break;
-                if (Working || threat is PhaseThreat) threat.Tick(delta);
+                if (Working || threat is PhaseThreat) threat.Simulate(delta);
             }
         }
 
