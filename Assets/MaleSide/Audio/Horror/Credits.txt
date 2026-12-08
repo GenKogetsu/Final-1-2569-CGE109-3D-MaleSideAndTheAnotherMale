@@ -1,0 +1,28 @@
+MALE SIDE — PROTOTYPE AUDIO CREDITS
+
+Music
+- Menu Score.ogg: “Ambient Horror Track 01” by CleytonKauffman, CC0 1.0.
+  https://opengameart.org/content/ambient-horror-track-01
+- Office Drone.ogg: “Lost in a bad place (horror ambience loop)” by congusbongus, CC0 1.0.
+  https://opengameart.org/content/lost-in-a-bad-place-horror-ambience-loop
+
+Sound effects
+- Visitor Knock.wav and Impostor Knock.wav: triKnock03.wav and triKnock12.wav from
+  “12 3-knocks on wooden doors” by qubodup, CC BY-SA 3.0.
+  The source audio files are redistributed unchanged under CC BY-SA 3.0.
+  https://opengameart.org/content/12-3-knocks-wooden-doors
+  https://creativecommons.org/licenses/by-sa/3.0/
+- Visitor Step.ogg and Impostor Step.ogg: “Footsteps” by GboxMikeFozzy, CC0 1.0.
+  https://opengameart.org/content/footsteps-0
+- Duct A Clanks.wav, Duct Latch.wav, and Phone Shock.wav: “Mechanical Sounds”
+  by Brian MacIntosh (BMacZero), CC0 1.0. Duct A repeats one clank twice with a short gap.
+  https://opengameart.org/content/mechanical-sounds
+- Duct B Scrape.wav: “Scrapes” by AntumDeluge, CC0 1.0.
+  https://opengameart.org/content/scrapes
+- Signal Whisper.wav and Signal Rush.wav: “Ghost Monster Voice Moaning & Growling”
+  by qubodup, CC0 1.0.
+  https://opengameart.org/content/ghost-monster-voice-moaning-growling
+- Loss Sting.wav: “Very Bassy 2” from “Horror Hit Soundpack 1” by psychhead_, CC0 1.0.
+  https://opengameart.org/content/horror-hit-soundpack-1
+
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
