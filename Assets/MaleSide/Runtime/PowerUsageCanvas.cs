@@ -1,0 +1,35 @@
+using System.Text;
+using TMPro;
+using UnityEngine;
+
+namespace MaleSide
+{
+    public sealed class PowerUsageCanvas : MonoBehaviour
+    {
+        [SerializeField] ShiftDirector shift;
+        [SerializeField] TMP_Text officeUsage, phoneUsage;
+        readonly StringBuilder squares = new();
+        string lastUsage;
+        int lastBattery = -1, lastSegments = -1;
+
+        void LateUpdate()
+        {
+            float baseline = shift.Tuning.standbyDrain;
+            float usage = baseline > 0 ? shift.PowerUsageMultiplier : shift.PowerDrainPerSecond / .1f;
+            string rate = baseline > 0 ? $"x{usage:0.0}" : $"{shift.PowerDrainPerSecond:0.##}%/s";
+            int battery = Mathf.CeilToInt(shift.Battery);
+            int segments = Mathf.Clamp(Mathf.CeilToInt(1 + Mathf.Max(shift.Tuning.cctvExtraDrain,
+                shift.Tuning.flashlightExtraDrain) / Mathf.Max(.0001f, baseline > 0 ? baseline : .1f)), 1, 8);
+            if (lastUsage == rate && lastBattery == battery && lastSegments == segments) return;
+            lastUsage = rate; lastBattery = battery; lastSegments = segments;
+            int filled = Mathf.Clamp(Mathf.CeilToInt(usage), 0, segments);
+            squares.Clear();
+            squares.Append("<mspace=22>");
+            for (int i = 0; i < segments; i++)
+                squares.Append(i < filled ? "<color=#FFFFFF>■</color>" : "<color=#667B80>□</color>");
+            squares.Append("</mspace>");
+            officeUsage.text = $"USAGE   {squares}";
+            phoneUsage.text = $"<size=17>BATTERY   /   USAGE</size>\n<size=23>{squares}</size>";
+        }
+    }
+}

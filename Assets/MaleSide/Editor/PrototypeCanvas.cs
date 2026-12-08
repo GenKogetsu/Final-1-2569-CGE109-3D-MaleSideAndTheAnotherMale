@@ -56,22 +56,6 @@ namespace MaleSide.Editor
             var officeHint = Label(hint, "Controls", "E  CCTV     F  FLASHLIGHT     Q  HIDE     ESC  PAUSE", 10, 5,
                 550, 33, 16, Muted, TextAlignmentOptions.Center);
 
-            var briefing = Overlay(root, "Side Select", .75f);
-            var brief = Center(briefing, "Side Select Panel", 735, 440);
-            Label(brief, "Location", "FLOOR 10   /   SECURITY", 36, 32, 640, 24, 18, Accent);
-            Label(brief, "Title", "Male Side", 36, 59, 640, 83, 68);
-            Persistent(Command(brief, "AUDIO SETTINGS", 545, 31, 153, 43), audioSettings.Open);
-            Label(brief, "Objective", "Keep your office clear until 16:00.", 37, 147, 660, 34, 27, Muted);
-            Label(brief, "Instructions", "Front door: hide under the desk.  /  Side door: lock the active duct.\nCAM 09: shock the intruder before its final phase.",
-                37, 196, 660, 70, 21, Muted);
-            Label(brief, "Select Side", "SELECT A SIDE", 37, 289, 660, 28, 18, Accent);
-            var sides = new Button[ShiftTuning.FinalSide];
-            for (int i = 0; i < sides.Length; i++)
-            {
-                sides[i] = Command(brief, $"Side {i + 1}", 36 + i * 95, 329, 85, 58);
-                UnityEventTools.AddIntPersistentListener(sides[i].onClick, shift.StartSide, i + 1);
-            }
-
             var phone = Overlay(root, "Phone CCTV", .66f);
             var device = Center(phone, "Phone Frame", 1170, 690);
             Label(device, "Title", "CCTV", 24, 18, 155, 41, 32, Accent);
@@ -113,14 +97,14 @@ namespace MaleSide.Editor
             Persistent(Command(paused, "Resume shift", 27, 104, 450, 55), shift.TogglePause);
             Persistent(Command(paused, "Restart shift", 27, 171, 450, 55), shift.Restart);
             Persistent(Command(paused, "Audio settings", 27, 238, 450, 55), audioSettings.Open);
-            Persistent(Command(paused, "Side select", 27, 305, 450, 55), shift.Briefing);
+            Persistent(Command(paused, "Main menu", 27, 305, 450, 55), shift.MainMenu);
 
             var outcome = Overlay(root, "Shift Result", .80f);
             var end = Center(outcome, "Result Panel", 615, 309);
             var result = Label(end, "Title", "Shift complete", 28, 25, 560, 67, 47);
             var reason = Label(end, "Result Detail", "Side 2 is unlocked.", 29, 104, 555, 50, 24, Muted);
             Persistent(Command(end, "Play again", 28, 190, 268, 58), shift.Restart);
-            Persistent(Command(end, "Side select", 314, 190, 273, 58), shift.Briefing);
+            Persistent(Command(end, "Main menu", 314, 190, 273, 58), shift.MainMenu);
 
             var pursuit = Fill(root, "Pursuit Alert");
             var alert = Plate(pursuit, "Alert", 0, -33, 468, 60, ShellColor, new Vector2(.5f, 1), new Vector2(.5f, 1));
@@ -130,12 +114,12 @@ namespace MaleSide.Editor
             Write(office, ("audioSettings", audioSettings));
 
             Write(ui, ("shift", shift), ("office", office), ("vents", locks), ("phaseEnemy", enemy), ("cameras", cams),
-                ("briefing", briefing.gameObject), ("hud", hud.gameObject), ("phone", phone.gameObject),
+                ("hud", hud.gameObject), ("phone", phone.gameObject),
                 ("pause", pause.gameObject), ("outcome", outcome.gameObject), ("pursuit", pursuit.gameObject),
                 ("shockPanel", shockBox.gameObject), ("clock", clock), ("battery", battery), ("officeHint", officeHint),
                 ("cameraName", cameraName), ("phase", phase), ("ventA", a.GetComponentInChildren<TMP_Text>()),
                 ("ventB", b.GetComponentInChildren<TMP_Text>()), ("result", result), ("reason", reason),
-                ("shock", shock), ("lockA", a), ("lockB", b), ("sides", sides));
+                ("shock", shock), ("lockA", a), ("lockB", b));
             foreach (var panel in new[] { hud, phone, pause, outcome, pursuit }) panel.gameObject.SetActive(false);
         }
 

@@ -11,12 +11,12 @@ namespace MaleSide
         [SerializeField] VentLocks vents;
         [SerializeField] PhaseThreat phaseEnemy;
         [SerializeField] SecurityCamera[] cameras;
-        [SerializeField] GameObject briefing, hud, phone, pause, outcome, pursuit, shockPanel;
+        [SerializeField] GameObject hud, phone, pause, outcome, pursuit, shockPanel;
         [SerializeField] TMP_Text clock, battery, officeHint, cameraName, phase, ventA, ventB, result, reason;
         [SerializeField] TMP_Text shockLabel, pursuitLabel;
         [SerializeField] Button shock, lockA, lockB;
-        [SerializeField] Button[] sides;
         [SerializeField] bool showDebug;
+        [SerializeField] PhonePresentation phonePresentation;
         int cameraIndex, liveIndex = -1;
         public int CameraIndex => cameraIndex;
         public SecurityCamera CurrentCamera => cameras[cameraIndex];
@@ -27,17 +27,15 @@ namespace MaleSide
             var status = shift.Status;
             var working = shift.Working;
             bool viewing = working && office.PhoneOpen;
-            if (status == ShiftStatus.Briefing) cameraIndex = 0;
-            Set(briefing, status == ShiftStatus.Briefing);
             Set(pause, status == ShiftStatus.Paused);
             Set(pursuit, status == ShiftStatus.Pursuit);
             Set(outcome, status is ShiftStatus.Survived or ShiftStatus.Lost);
             Set(hud, working && !viewing);
-            Set(phone, viewing);
+            if (phonePresentation) phonePresentation.SetVisible(viewing);
+            else Set(phone, viewing);
             SetLive(viewing ? cameraIndex : -1);
             if (pursuitLabel) pursuitLabel.text = $"{phaseEnemy.LocationName.ToUpperInvariant()}  /  CONTAINMENT LOST";
 
-            for (int i = 0; i < sides.Length; i++) sides[i].interactable = i < shift.HighestUnlocked;
             if (!working)
             {
                 if (status == ShiftStatus.Survived)
@@ -55,7 +53,7 @@ namespace MaleSide
             }
 
             clock.text = shift.Clock;
-            battery.text = $"Battery {Mathf.CeilToInt(shift.Battery)}%";
+            battery.text = "Battery";
             officeHint.text = office.Hidden ? "UNDER DESK  ·  Q / Mouse Forward to rise"
                 : viewing ? "E / Right Click to put the phone away"
                 : shift.Battery == 0 ? "PHONE OFFLINE  ·  Q / Mouse Forward to hide"

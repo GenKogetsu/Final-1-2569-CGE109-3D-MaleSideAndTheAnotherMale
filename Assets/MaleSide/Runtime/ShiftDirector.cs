@@ -31,12 +31,24 @@ namespace MaleSide
         public string Clock => $"{Minute / 60:00}:{Minute % 60:00}";
         public bool Working => status == ShiftStatus.Working;
         public bool Simulating => Working || status == ShiftStatus.Pursuit;
+        public float PowerDrainPerSecond
+        {
+            get
+            {
+                if (!Working || Battery <= 0) return 0;
+                float drain = tuning.standbyDrain;
+                if (office.PhoneOpen) drain += tuning.cctvExtraDrain;
+                if (office.FlashlightOn) drain += tuning.flashlightExtraDrain;
+                return drain;
+            }
+        }
+        public float PowerUsageMultiplier => tuning.standbyDrain > 0 ? PowerDrainPerSecond / tuning.standbyDrain : 0;
 
         void Awake() => SetStatus(ShiftStatus.Briefing);
         void Start()
         {
             int side = MainMenuController.ConsumeSide();
-            if (side > 0) StartSide(side);
+            StartSide(side > 0 ? side : 1);
         }
         public void MainMenu() => MainMenuController.ReturnToMenu();
         void Update() => machine.Update();
@@ -64,8 +76,7 @@ namespace MaleSide
         public void Briefing()
         {
             if (status == ShiftStatus.Pursuit) return;
-            office.ResetOffice();
-            SetStatus(ShiftStatus.Briefing);
+            MainMenu();
         }
 
         public void TogglePause()
@@ -108,10 +119,7 @@ namespace MaleSide
             {
                 elapsed += delta;
                 vents.Tick(delta);
-                var drain = tuning.standbyDrain;
-                if (office.PhoneOpen) drain += tuning.cctvExtraDrain;
-                if (office.FlashlightOn) drain += tuning.flashlightExtraDrain;
-                Drain(drain * delta);
+                Drain(PowerDrainPerSecond * delta);
                 if (Minute == 960)
                 {
                     PlayerPrefs.SetInt(SaveKey, Mathf.Max(HighestUnlocked, Mathf.Min(Side + 1, ShiftTuning.FinalSide)));
