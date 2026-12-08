@@ -394,3 +394,10 @@ _timer = 0f;
 - [ ] `CreateAssetMenu` path ขึ้นต้นด้วย `"KogetsuLibrary/"`
 - [ ] Editor script อยู่ใน `Editor/` folder เท่านั้น
 - [ ] Comment มีเฉพาะ WHY ที่ซับซ้อน
+
+## Project Window Enhancements (Unity 6.6+)
+
+`Editor/ProjectWindow/`: Git overlays using the installed Unity Version Control icons,
+and actual file extensions in the Project Browser. Editor-only; namespace `Kogetsu.Library.Editor`.
+Menus: `Tools > Kogetsu Library > Project Window`; settings: `Preferences > Kogetsu Library > Project Window`.
+See `Editor/ProjectWindow/README.md` for Git state mapping, dependencies, and reflection compatibility.

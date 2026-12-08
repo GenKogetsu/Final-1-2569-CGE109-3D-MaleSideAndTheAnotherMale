@@ -9,7 +9,7 @@ EditorBuildSettings:
     path: Assets/MaleSide/Scenes/Male Side - Prototype.unity
     guid: 93355fcdd3783ab4ab425c68b3783459
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
+    path: Assets/Scenes/PlayTest.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}

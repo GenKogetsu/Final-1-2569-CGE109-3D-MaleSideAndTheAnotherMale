@@ -44,6 +44,19 @@ Version ปัจจุบันดูได้ที่ `package.json` → `"ve
 
 ---
 
+## [0.2.73] — 2026-12-09
+**AI:** Codex (GPT-6)
+
+### Added
+- `Editor/ProjectWindow/Git/`: read-only asynchronous Git status overlays, using original Unity Version Control textures and overlay layout; includes index/worktree, conflicts, renames, ignored/untracked, .meta and folder aggregation.
+- `Editor/ProjectWindow/FileNames/`: display actual file extensions through Unity's native Project Browser renderer, including list/grid/search/tree; preserves folder/sub-asset names and restores cached labels on disable/reload.
+- Project Window menu toggles and per-project user preferences; enabled by default. No Version Control window.
+- `Editor/ProjectWindow/README.md`: usage, dependencies, status mapping and compatibility notes.
+
+### Changed
+- `package.json`: 0.2.72 → 0.2.73; documented the editor tools in `AGENT.md`.
+
+---
 ## [0.2.71] — 2026-05-26
 **AI:** Claude Sonnet 4.6
 
