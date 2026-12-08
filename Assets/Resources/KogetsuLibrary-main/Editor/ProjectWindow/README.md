@@ -2,12 +2,17 @@
 
 เปิดใช้อัตโนมัติหลัง Unity compile โดยมีเฉพาะ Editor code ใน assembly `KogetsuLibrary.Editor`.
 
+ค่าเริ่มต้นคือแสดง `.นามสกุล` ตามหลังชื่อ เช่น `Player.cs`. เลือกกล่องสีได้ใน Settings.
+
 ## การใช้งาน
 
 - `Tools > Kogetsu Library > Project Window > Git Status Icons`: เปิด/ปิดไอคอน Git
-- `Tools > Kogetsu Library > Project Window > Show File Extensions`: เปิด/ปิดนามสกุลไฟล์
+- `Tools > Kogetsu Library > Project Window > Settings...`: หน้าต่างตั้งค่าพร้อม preview
+- `.extension (Default)`: ชื่อและนามสกุลจริง เช่น `Player.cs` (ค่าเริ่มต้น)
+- `Colored badge`: ชื่อพร้อมกล่องสี เช่น `Player [cs]`
+- `Tools > Kogetsu Library > Project Window > Show File Extensions`: เปิด/ปิดการแสดงนามสกุลทั้งสองโหมด
 - `Tools > Kogetsu Library > Project Window > Refresh Git Status`: อ่านสถานะทันที
-- ปรับค่าและดูข้อผิดพลาดได้ที่ `Edit > Preferences > Kogetsu Library > Project Window`
+- ปรับค่าและดูข้อผิดพลาดได้ทั้งใน Settings และ `Edit > Preferences > Kogetsu Library > Project Window`
 - ทั้งสองฟังก์ชันเปิดเป็นค่าเริ่มต้น และจำการตั้งค่าแยกตามโปรเจกต์/เครื่อง
 
 ## Git overlays
@@ -36,15 +41,22 @@ Git ไม่มีสถานะ lock/out-of-date ที่ตรงกับ 
 
 ## File extensions
 
-ใช้ชื่อไฟล์จริง เช่น `Player.cs`, `Scene.unity`, `Material.mat`, `Texture.png`, `Model.fbx` ใน list,
-grid, search และ one-column tree ของ Project Browser. ไม่เปลี่ยนชื่อไฟล์/asset บนดิสก์.
+แสดงชื่อไฟล์ตามด้วยกล่องสี เช่น `Player [cs]`, `Scene [unity]`, `Model [FBX]` ใน list,
+grid, search และ one-column tree ของ Project Browser. คงตัวพิมพ์เล็ก–ใหญ่ของชื่อและนามสกุลจริง.
+ใช้กล่องวาดด้วย IMGUI และข้อความสีขาวจัดกึ่งกลางทั้งสองแกน ไม่ใช่ภาพที่สร้างขึ้น.
+กล่องสูง 14px พร้อม padding แนวนอน 5px ต่อข้าง และเว้นจากชื่อ 6px.
+ไม่เปลี่ยนชื่อไฟล์/asset บนดิสก์.
 โฟลเดอร์และ sub-assets เช่น sprite/animation clip ภายในไฟล์ไม่ถูกเติมนามสกุลปลอม.
 ไฟล์ที่ไม่มีนามสกุลยังแสดงชื่อเดิม; ไฟล์ที่ Unity ซ่อนจาก Project window เช่น `.meta` ยังคงถูกซ่อน.
 ชื่อยาวยังถูกตัดตามพื้นที่ด้วย renderer ของ Unity; ขยายพื้นที่หรือดู tooltip เพื่ออ่านชื่อเต็ม.
 
-ขณะ Rename (F2 / context menu / คลิกชื่อ) ช่องแก้ไขมีเฉพาะชื่อหลัก ไม่มีนามสกุลให้แก้.
-เติมนามสกุลเฉพาะช่วง Repaint แล้วคืน cache ทันทีใน finally; ทุก input event จึงใช้ชื่อเดิมของ Unity
+ขณะ Rename (F2 / context menu / คลิกชื่อ) ช่องแก้ไขมีเฉพาะชื่อหลัก ไม่มีนามสกุลให้แก้ แต่กล่องนามสกุลยังแสดงอยู่.
+เปลี่ยนเฉพาะ caption ช่วง Repaint แล้วคืน cache ทันทีใน finally; ทุก input event ใช้ชื่อเดิมของ Unity
 และกลไก Rename ของ Unity เก็บนามสกุลไฟล์เดิมไว้.
+
+`FileNames/FileExtensionBadge.cs` กำหนดสีสำหรับรายการที่ตกลงไว้ รวม `.txt`, `.md`, `.csv`, `.xml`,
+`.yaml`/`.yml`, `.bytes`, `.rsp` ซึ่งเป็นส่วนหนึ่งของ workflow. ชนิดที่ไม่อยู่ในรายการเข้า `else`
+ใช้สีเทา `#60646C` และยังแสดงนามสกุลจริง ไม่แทนข้อความด้วย Other. Lookup สีไม่แยกตัวพิมพ์เล็ก–ใหญ่.
 
 Unity ไม่มี public API สำหรับเปลี่ยน label ของ Project Browser จึงใช้ reflection กับ cache ชื่อใน Editor
 และคืนค่าก่อน assembly reload หรือเมื่อปิดฟังก์ชัน. โครงสร้างภายในอาจเปลี่ยนใน Unity รุ่นอนาคต;
@@ -54,5 +66,7 @@ Unity ไม่มี public API สำหรับเปลี่ยน label �
 
 - `Git/GitAssetStatus.cs`: อ่าน/แปล porcelain status รวม meta และโฟลเดอร์
 - `Git/UnityVersionControlIcons.cs`: โหลดไอคอนและ geometry จาก UVCS
-- `FileNames/ProjectFileNames.cs`: ชื่อไฟล์ใน cache ของ Project Browser
+- `FileNames/ProjectFileNames.cs`: caption และ Rename ใน Project Browser
+- `FileNames/FileExtensionBadge.cs`: กล่อง ฟอนต์ ระยะห่าง และตารางสีพร้อม fallback
+- `ProjectWindowSettingsWindow.cs`: หน้าต่าง Settings, preview และรูปแบบนามสกุล (บันทึกแยกตามโปรเจกต์)
 - `ProjectWindowEnhancements.cs`: lifecycle, callback, menu และ preferences

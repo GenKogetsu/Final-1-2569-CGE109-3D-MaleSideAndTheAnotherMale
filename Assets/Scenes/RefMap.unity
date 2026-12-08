@@ -1807,6 +1807,18 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 2147483647
       objectReference: {fileID: 0}
+    - target: {fileID: -3606011739974850873, guid: e1c8b334efcfb714da5fbccc88456d60, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -5.23
+      objectReference: {fileID: 0}
+    - target: {fileID: -3606011739974850873, guid: e1c8b334efcfb714da5fbccc88456d60, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -3606011739974850873, guid: e1c8b334efcfb714da5fbccc88456d60, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 8.82
+      objectReference: {fileID: 0}
     - target: {fileID: -3592620433783675765, guid: e1c8b334efcfb714da5fbccc88456d60, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 2147483647

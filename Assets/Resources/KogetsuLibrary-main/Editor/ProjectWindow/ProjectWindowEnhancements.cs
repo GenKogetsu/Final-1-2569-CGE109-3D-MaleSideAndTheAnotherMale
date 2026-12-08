@@ -8,6 +8,8 @@ using UnityEngine;
 
 namespace Kogetsu.Library.Editor;
 
+internal enum FileExtensionDisplayMode { DotExtension, ColoredBadge }
+
 [InitializeOnLoad]
 internal static class ProjectWindowEnhancements
 {
@@ -25,12 +27,24 @@ internal static class ProjectWindowEnhancements
 
     internal static bool GitEnabled => EditorPrefs.GetBool(_preferenceRoot + ".Git", true);
     internal static bool ExtensionsEnabled => EditorPrefs.GetBool(_preferenceRoot + ".Extensions", true);
+    internal static FileExtensionDisplayMode DisplayMode => EditorPrefs.GetInt(_preferenceRoot + ".DisplayMode", 0) == 1
+        ? FileExtensionDisplayMode.ColoredBadge : FileExtensionDisplayMode.DotExtension;
     internal static GitStatusSnapshot Snapshot => _snapshot;
+
+    internal static void SetOptions(bool git, bool extensions, FileExtensionDisplayMode mode)
+    {
+        EditorPrefs.SetBool(_preferenceRoot + ".Git", git);
+        EditorPrefs.SetBool(_preferenceRoot + ".Extensions", extensions);
+        EditorPrefs.SetInt(_preferenceRoot + ".DisplayMode", (int)mode);
+        ProjectFileNames.Apply(extensions);
+        Refresh();
+    }
 
     static ProjectWindowEnhancements()
     {
         EditorApplication.update += Update;
         EditorApplication.projectWindowItemOnGUI += Draw;
+        EditorApplication.projectWindowItemByEntityIdOnGUI += ProjectFileNames.Draw;
         EditorApplication.projectChanged += Refresh;
         EditorApplication.focusChanged += OnFocusChanged;
         AssemblyReloadEvents.beforeAssemblyReload += Dispose;
@@ -118,6 +132,7 @@ internal static class ProjectWindowEnhancements
         ProjectFileNames.Uninstall();
         EditorApplication.update -= Update;
         EditorApplication.projectWindowItemOnGUI -= Draw;
+        EditorApplication.projectWindowItemByEntityIdOnGUI -= ProjectFileNames.Draw;
         EditorApplication.projectChanged -= Refresh;
         EditorApplication.focusChanged -= OnFocusChanged;
         AssemblyReloadEvents.beforeAssemblyReload -= Dispose;
@@ -127,25 +142,7 @@ internal static class ProjectWindowEnhancements
     [SettingsProvider]
     private static SettingsProvider Preferences() => new("Preferences/Kogetsu Library/Project Window", SettingsScope.User)
     {
-        guiHandler = _ =>
-        {
-            EditorGUI.BeginChangeCheck();
-            var git = EditorGUILayout.Toggle("Git status icons", GitEnabled);
-            var extensions = EditorGUILayout.Toggle("Show file extensions", ExtensionsEnabled);
-            if (EditorGUI.EndChangeCheck())
-            {
-                EditorPrefs.SetBool(_preferenceRoot + ".Git", git);
-                EditorPrefs.SetBool(_preferenceRoot + ".Extensions", extensions);
-                ProjectFileNames.Apply(extensions);
-                Refresh();
-            }
-            if (GUILayout.Button("Refresh Git Status")) Refresh();
-            if (!UnityVersionControlIcons.Available)
-                EditorGUILayout.HelpBox("Install Unity Version Control (com.unity.collab-proxy) to use its original status icons.", MessageType.Warning);
-            if (!string.IsNullOrEmpty(_snapshot.Error)) EditorGUILayout.HelpBox(_snapshot.Error, MessageType.Info);
-            if (!string.IsNullOrEmpty(ProjectFileNames.Error)) EditorGUILayout.HelpBox(ProjectFileNames.Error, MessageType.Warning);
-            EditorGUILayout.HelpBox("Git runs read-only in the background every 4 seconds. Clean files have no overlay, matching Unity Version Control. File names change only in the Project window display.", MessageType.None);
-        },
+        guiHandler = _ => ProjectWindowSettingsWindow.DrawOptions(),
         keywords = new HashSet<string> { "Git", "extensions", "Project", "icons", "Kogetsu" }
     };
 }
