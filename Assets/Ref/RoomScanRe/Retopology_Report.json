@@ -1,0 +1,64 @@
+{
+  "Floor9": {
+    "mesh_objects": 131,
+    "groups": 134,
+    "vertices": 6884,
+    "polygons": 1963,
+    "triangles": 3939,
+    "bounds": [
+      [
+        -0.27799999713897705,
+        -0.12399998307228088,
+        0.07249997556209564
+      ],
+      [
+        0.16599999368190765,
+        0.14250001311302185,
+        0.11599999666213989
+      ]
+    ],
+    "wall_quads": 445,
+    "coplanar_pairs_above_area_threshold": 12,
+    "pairs_surviving_inward_buffer_1e_7": 0,
+    "maya_group_verification": {
+      "removed_locator_shapes": 134,
+      "remaining_locator_shapes": 0,
+      "mesh_count": 131,
+      "triangles": 3939,
+      "hierarchy_preserved": true,
+      "maya_import_verified": true
+    },
+    "bytes": 840208
+  },
+  "Floor10": {
+    "mesh_objects": 95,
+    "groups": 98,
+    "vertices": 4892,
+    "polygons": 1586,
+    "triangles": 2737,
+    "bounds": [
+      [
+        -0.2759999930858612,
+        -0.15599997341632843,
+        0.19700001180171967
+      ],
+      [
+        -0.06400000303983688,
+        0.1040000393986702,
+        0.23800000548362732
+      ]
+    ],
+    "wall_quads": 293,
+    "coplanar_pairs_above_area_threshold": 3,
+    "pairs_surviving_inward_buffer_1e_7": 0,
+    "maya_group_verification": {
+      "removed_locator_shapes": 98,
+      "remaining_locator_shapes": 0,
+      "mesh_count": 95,
+      "triangles": 2737,
+      "hierarchy_preserved": true,
+      "maya_import_verified": true
+    },
+    "bytes": 618528
+  }
+}

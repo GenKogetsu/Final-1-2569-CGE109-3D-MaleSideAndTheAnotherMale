@@ -1,0 +1,18 @@
+{
+  "Floor10": {
+    "removed_locator_shapes": 98,
+    "remaining_locator_shapes": 0,
+    "mesh_count": 95,
+    "triangles": 2737,
+    "hierarchy_preserved": true,
+    "maya_import_verified": true
+  },
+  "Floor9": {
+    "removed_locator_shapes": 134,
+    "remaining_locator_shapes": 0,
+    "mesh_count": 131,
+    "triangles": 3939,
+    "hierarchy_preserved": true,
+    "maya_import_verified": true
+  }
+}
