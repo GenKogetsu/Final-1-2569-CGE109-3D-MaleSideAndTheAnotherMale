@@ -92,6 +92,11 @@ namespace MaleSide
             SetStatus(ShiftStatus.Pursuit);
         }
 
+        public void EndPursuit()
+        {
+            if (status == ShiftStatus.Pursuit) SetStatus(ShiftStatus.Working);
+        }
+
         public void Lose(string reason)
         {
             if (!Simulating) return;

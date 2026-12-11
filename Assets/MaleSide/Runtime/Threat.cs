@@ -23,12 +23,15 @@ namespace MaleSide
         public abstract void ResetThreat();
         public abstract void Tick(float delta);
         protected bool Moving => Navigation ? Navigation.Moving : path.Count > 0;
+        protected bool MovementFailed => Navigation && Navigation.PathFailed;
+        protected virtual void OnMovementStarted() { }
 
         // Returns false for unreachable positions; never falls back to walking through walls.
         public bool MoveTo(Vector3 position)
         {
             if (!Navigation || !Navigation.TryMoveTo(position)) return false;
             commanded = true;
+            OnMovementStarted();
             return true;
         }
 
@@ -66,24 +69,40 @@ namespace MaleSide
             if (animator) animator.SetFloat(Motion, 0);
         }
 
+        protected void StopMovement()
+        {
+            path.Clear();
+            commanded = false;
+            if (Navigation) Navigation.Stop();
+            if (animator) animator.SetFloat(Motion, 0);
+        }
+
         protected void Go(Vector3 destination, Transform[] corners = null)
         {
-            if (Navigation) { Navigation.SetRoute(destination, corners); return; }
-            path.Clear();
-            if (corners != null)
-                foreach (var corner in corners)
-                    if (corner) path.Enqueue(corner.position);
-            path.Enqueue(destination);
+            if (PlanMovement(destination, corners)) OnMovementStarted();
         }
 
         protected void GoBack(Vector3 destination, Transform[] corners)
         {
-            if (Navigation) { Navigation.SetRoute(destination, corners, true); return; }
+            if (PlanMovement(destination, corners, true)) OnMovementStarted();
+        }
+
+        // Planning is silent so pursuit can change state before playing its start cue.
+        protected bool PlanMovement(Vector3 destination, Transform[] corners = null, bool reverse = false)
+        {
+            if (Navigation) return Navigation.SetRoute(destination, corners, reverse);
             path.Clear();
             if (corners != null)
-                for (int i = corners.Length - 1; i >= 0; i--)
-                    if (corners[i]) path.Enqueue(corners[i].position);
+            {
+                if (reverse)
+                {
+                    for (int i = corners.Length - 1; i >= 0; i--)
+                        if (corners[i]) path.Enqueue(corners[i].position);
+                }
+                else foreach (var corner in corners) if (corner) path.Enqueue(corner.position);
+            }
             path.Enqueue(destination);
+            return true;
         }
 
         protected bool Advance(float delta, float motion = .5f, float speedMultiplier = 1)

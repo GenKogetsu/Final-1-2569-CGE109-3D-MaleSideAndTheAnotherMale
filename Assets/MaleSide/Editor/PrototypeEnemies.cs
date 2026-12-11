@@ -51,8 +51,8 @@ namespace MaleSide.Editor
             var controller = BuildAnimator();
             var first = Spawn<FrontThreat>("01 · The Visitor", roster, controller, "survivorMaleB", false, 6.9f, 1.65f);
             var second = Spawn<FrontThreat>("02 · The Impostor", roster, controller, "survivorFemaleA", false, 8.7f, 1.47f);
-            Front(first, c5, "The visitor", 8, "Visitor Knock.wav", "Visitor Step.ogg", .85f, .67f);
-            Front(second, c3, "The impostor", 22, "Impostor Knock.wav", "Impostor Step.ogg", .70f, .54f);
+            Front(first, c5, "The visitor", 8, "Visitor Knock.wav", "Visitor Step.ogg", .85f);
+            Front(second, c3, "The impostor", 22, "Impostor Knock.wav", "Impostor Step.ogg", .70f);
             var vent = Spawn<VentThreat>("03 · The Crawler", roster, BuildAnimator(true), "zombieA", true, 8.7f, 1.36f);
             var ventRoot = Group("Side Vent Routes", routes).transform;
             var ventOrigin = Mark("Duct Junction", ventRoot, P(11.45f, 5.92f, 1.7f));
@@ -81,11 +81,11 @@ namespace MaleSide.Editor
             return new Threat[] { first, second, vent, phase };
 
             void Front(FrontThreat threat, RouteNode origin, string title, float delay, string knock,
-                string step, float pitch, float cadence)
+                string step, float pitch)
             {
                 threat.transform.position = origin.transform.position;
                 Write(threat, ("origin", origin), ("officeEntry", frontEntry), ("office", office),
-                    ("intruderName", title), ("firstDelay", delay), ("footstepBeat", cadence),
+                    ("intruderName", title), ("firstDelay", delay),
                     ("steps", Sound("Footsteps", threat.transform, threat.transform.position, step, .52f, pitch)),
                     ("warning", Sound("Front Door · " + title, level, frontDoor.transform.position, knock, .93f, pitch)));
             }

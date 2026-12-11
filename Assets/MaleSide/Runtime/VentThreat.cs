@@ -16,6 +16,8 @@ namespace MaleSide
         [ShowNonSerializedField] int route = -1;
         float grace;
 
+        protected override void OnMovementStarted() => audioManager.Play(cueA);
+
         public override void ResetThreat()
         {
             route = -1;
@@ -32,13 +34,11 @@ namespace MaleSide
                     if (!ShouldAct(delta)) break;
                     route = Random.Range(0, 2);
                     Go(route == 0 ? gateA.position : gateB.position, route == 0 ? ductA : ductB);
-                    audioManager.Play(route == 0 ? cueA : cueB);
                     step = Step.Crawling;
                     break;
                 case Step.Crawling:
                     if (!Advance(delta, .5f)) break;
                     grace = reactionWindow;
-                    audioManager.Play(route == 0 ? cueA : cueB);
                     step = Step.AtGate;
                     break;
                 case Step.AtGate:

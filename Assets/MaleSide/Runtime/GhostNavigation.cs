@@ -19,6 +19,13 @@ namespace MaleSide
 
         public bool TryMoveTo(Vector3 position) => SetRoute(position, null);
 
+        public void Stop()
+        {
+            legs.Clear();
+            traveling = false;
+            if (Agent.isOnNavMesh) { Agent.ResetPath(); Agent.isStopped = true; }
+        }
+
         public bool SetRoute(Vector3 destination, Transform[] corners, bool reverse = false)
         {
             var planned = new Queue<NavMeshPath>();
