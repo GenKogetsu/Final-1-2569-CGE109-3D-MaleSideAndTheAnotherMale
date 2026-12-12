@@ -16,7 +16,7 @@ namespace MaleSide
         [ShowNonSerializedField] int route = -1;
         float grace;
 
-        protected override void OnMovementStarted() => audioManager.Play(cueA);
+        protected override void OnMovementStarted() => audioManager.Play(route == 0 ? cueA : cueB);
 
         public override void ResetThreat()
         {

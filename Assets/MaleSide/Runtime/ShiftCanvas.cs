@@ -95,6 +95,7 @@ namespace MaleSide
         public void SelectCamera(int index)
         {
             if (!shift.Working || !office.PhoneOpen || index < 0 || index >= cameras.Length) return;
+            if (index != cameraIndex) shift.Audio.PlayCameraSwitch();
             cameraIndex = index;
             SetLive(index);
             ShiftLog.Info(this, showDebug, nameof(SelectCamera), cameras[index].name);

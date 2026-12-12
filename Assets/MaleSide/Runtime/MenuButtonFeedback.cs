@@ -8,21 +8,24 @@ namespace MaleSide
     [RequireComponent(typeof(Button))]
     public sealed class MenuButtonFeedback : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
     {
+        [SerializeField] AudioManager audioManager;
         TMP_Text label;
         Button button;
         Vector2 origin;
-        bool hovered, selected;
+        bool hovered, selected, highlighted;
         void Awake()
         {
             button = GetComponent<Button>();
             label = GetComponentInChildren<TMP_Text>();
             if (label) origin = label.rectTransform.anchoredPosition;
         }
-        void OnEnable() { hovered = selected = false; }
+        void OnEnable() { hovered = selected = highlighted = false; }
         void Update()
         {
             if (!label) return;
             bool active = button.IsInteractable() && (hovered || selected);
+            if (active && !highlighted && audioManager) audioManager.PlayMenuSelect();
+            highlighted = active;
             label.rectTransform.anchoredPosition = Vector2.Lerp(label.rectTransform.anchoredPosition,
                 origin + new Vector2(active ? 12 : 0, 0), 1 - Mathf.Exp(-14 * Time.unscaledDeltaTime));
         }

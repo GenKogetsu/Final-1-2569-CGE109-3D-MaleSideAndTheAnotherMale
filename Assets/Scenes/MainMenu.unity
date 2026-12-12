@@ -477,6 +477,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 181d5b28b0b8a7740a3bcd41a7d4bc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.MenuButtonFeedback
+  audioManager: {fileID: 1906717578}
 --- !u!1 &33333970
 GameObject:
   m_ObjectHideFlags: 0
@@ -2213,6 +2214,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 181d5b28b0b8a7740a3bcd41a7d4bc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.MenuButtonFeedback
+  audioManager: {fileID: 1906717578}
 --- !u!1 &203120961
 GameObject:
   m_ObjectHideFlags: 0
@@ -5151,6 +5153,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 181d5b28b0b8a7740a3bcd41a7d4bc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.MenuButtonFeedback
+  audioManager: {fileID: 1906717578}
 --- !u!1 &391755319
 GameObject:
   m_ObjectHideFlags: 0
@@ -7304,6 +7307,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 181d5b28b0b8a7740a3bcd41a7d4bc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.MenuButtonFeedback
+  audioManager: {fileID: 1906717578}
 --- !u!1 &538657762
 GameObject:
   m_ObjectHideFlags: 0
@@ -9483,6 +9487,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 181d5b28b0b8a7740a3bcd41a7d4bc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.MenuButtonFeedback
+  audioManager: {fileID: 1906717578}
 --- !u!1 &664839902
 GameObject:
   m_ObjectHideFlags: 0
@@ -11450,9 +11455,9 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: -2297645355381497367, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 159370498c4ff3541ba77d72b52de7a9, type: 3}
+  m_Resource: {fileID: 8300000, guid: 84f9793b606346708bdd193bc9a24385, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.31
+  m_Volume: 0.85
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -11956,6 +11961,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 181d5b28b0b8a7740a3bcd41a7d4bc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.MenuButtonFeedback
+  audioManager: {fileID: 1906717578}
 --- !u!1 &845632601
 GameObject:
   m_ObjectHideFlags: 0
@@ -12724,6 +12730,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 181d5b28b0b8a7740a3bcd41a7d4bc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.MenuButtonFeedback
+  audioManager: {fileID: 1906717578}
 --- !u!1 &898809641
 GameObject:
   m_ObjectHideFlags: 0
@@ -13551,6 +13558,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 181d5b28b0b8a7740a3bcd41a7d4bc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.MenuButtonFeedback
+  audioManager: {fileID: 1906717578}
 --- !u!1 &932963295
 GameObject:
   m_ObjectHideFlags: 0
@@ -14508,6 +14516,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 181d5b28b0b8a7740a3bcd41a7d4bc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.MenuButtonFeedback
+  audioManager: {fileID: 1906717578}
 --- !u!1 &982850259
 GameObject:
   m_ObjectHideFlags: 0
@@ -15399,6 +15408,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 181d5b28b0b8a7740a3bcd41a7d4bc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.MenuButtonFeedback
+  audioManager: {fileID: 1906717578}
 --- !u!1 &1038780747
 GameObject:
   m_ObjectHideFlags: 0
@@ -18106,6 +18116,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 181d5b28b0b8a7740a3bcd41a7d4bc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.MenuButtonFeedback
+  audioManager: {fileID: 1906717578}
 --- !u!1 &1182436857
 GameObject:
   m_ObjectHideFlags: 0
@@ -23317,6 +23328,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 181d5b28b0b8a7740a3bcd41a7d4bc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.MenuButtonFeedback
+  audioManager: {fileID: 1906717578}
 --- !u!1 &1640653408
 GameObject:
   m_ObjectHideFlags: 0
@@ -26654,6 +26666,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 181d5b28b0b8a7740a3bcd41a7d4bc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.MenuButtonFeedback
+  audioManager: {fileID: 1906717578}
 --- !u!1 &1762529447
 GameObject:
   m_ObjectHideFlags: 0
@@ -28251,6 +28264,9 @@ MonoBehaviour:
   menuMusic: {fileID: 788135347}
   officeAmbience: {fileID: 0}
   lossSting: {fileID: 0}
+  sfxGroup: {fileID: 4297438192068811074, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
+  menuConfirm: {fileID: 8300000, guid: d74cc2230e204948ab88d5ec2289d26c, type: 3}
+  menuSelect: {fileID: 8300000, guid: ff12bb1d3e464fac9bedcc444e038324, type: 3}
   showDebug: 0
 --- !u!4 &1906717579
 Transform:

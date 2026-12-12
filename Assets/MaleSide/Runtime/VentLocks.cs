@@ -25,6 +25,7 @@ namespace MaleSide
             pendingRoute = route;
             remainingLockTime = lockDuration;
             if (remainingLockTime <= 0) Complete();
+            else audioManager.StartMotor();
             ShiftLog.Info(this, showDebug, nameof(Select), $"Lock requested for duct {(route == 0 ? "A" : "B")}");
         }
 
@@ -39,6 +40,7 @@ namespace MaleSide
         {
             lockedRoute = pendingRoute;
             pendingRoute = -1;
+            audioManager.StopMotor();
             audioManager.Play(latch);
             ShiftLog.Info(this, showDebug, nameof(Complete), $"Locked duct {(lockedRoute == 0 ? "A" : "B")}");
         }

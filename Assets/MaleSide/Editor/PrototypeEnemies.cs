@@ -51,8 +51,8 @@ namespace MaleSide.Editor
             var controller = BuildAnimator();
             var first = Spawn<FrontThreat>("01 · The Visitor", roster, controller, "survivorMaleB", false, 6.9f, 1.65f);
             var second = Spawn<FrontThreat>("02 · The Impostor", roster, controller, "survivorFemaleA", false, 8.7f, 1.47f);
-            Front(first, c5, "The visitor", 8, "Visitor Knock.wav", "Visitor Step.ogg", .85f);
-            Front(second, c3, "The impostor", 22, "Impostor Knock.wav", "Impostor Step.ogg", .70f);
+            Front(first, c5, "The visitor", 8, "Visitor Knock.wav", "Visitor Step.wav");
+            Front(second, c3, "The impostor", 22, "Impostor Knock.wav", "Impostor Step.wav");
             var vent = Spawn<VentThreat>("03 · The Crawler", roster, BuildAnimator(true), "zombieA", true, 8.7f, 1.36f);
             var ventRoot = Group("Side Vent Routes", routes).transform;
             var ventOrigin = Mark("Duct Junction", ventRoot, P(11.45f, 5.92f, 1.7f));
@@ -64,30 +64,30 @@ namespace MaleSide.Editor
                 ("ductB", Marks(ventRoot, "Duct B", P(11.69f, 5.92f, -.1f), P(11.69f, 5.92f, -5.40f))),
                 ("exitA", Marks(ventRoot, "A Exit", P(11.44f, 4, -3.9f))),
                 ("exitB", Marks(ventRoot, "B Exit", P(11.58f, 4, -5.65f), P(11.58f, 4, -4))),
-                ("vents", locks), ("cueA", Sound("Duct A · double tin knock", level, gateA.position, "Duct A Clanks.wav", .91f, .91f)),
-                ("cueB", Sound("Duct B · sustained grate scrape", level, gateB.position, "Duct B Scrape.wav", .87f, .84f)));
+                ("vents", locks), ("cueA", Sound("Duct A · double tin knock", level, gateA.position, "Duct A Clanks.wav", .91f)),
+                ("cueB", Sound("Duct B · sustained grate scrape", level, gateB.position, "Duct B Scrape.wav", .87f)));
             vent.transform.position = ventOrigin.position;
 
             var phaseRoute = Group("CAM 09 Presence Route", routes).transform;
             var stages = Marks(phaseRoute, "Phase", P(-.75f, 4, 6.3f), P(.5f, 4, 6.05f),
                 P(1.65f, 4, 5.85f), P(3.55f, 4, 5.55f));
             var phase = Spawn<PhaseThreat>("04 · The Signal", roster, controller, "zombieC", false, 11.7f, 1.62f);
+            phase.transform.position = stages[0].position;
             Write(phase, ("phaseStops", stages), ("target", Mark("Pursuit Target", phaseRoute, P(7, 4, -4.0f))),
                 ("rushCorners", Marks(phaseRoute, "Rush", P(6.95f, 4, 2.6f), P(7, 4, -.55f), P(7, 4, -2))),
-                ("buildup", Sound("Signal Whisper", phase.transform, stages[0].position, "Signal Whisper.wav", .48f, .88f)),
-                ("rush", Sound("Signal Rush", phase.transform, stages[0].position, "Signal Rush.wav", .76f, .85f, .68f)),
-                ("shock", Sound("Phone Shock", level, P(7, 5.1f, -4.5f), "Phone Shock.wav", .64f, 1.18f)));
-            phase.transform.position = stages[0].position;
+                ("buildup", Sound("Signal Whisper", phase.transform, stages[0].position, "Signal Whisper.wav", .53f, .42f)),
+                ("rush", Sound("Signal Rush", phase.transform, stages[0].position, "Signal Rush.wav", .76f, .68f)),
+                ("shock", Sound("Phone Shock", level, P(7, 5.1f, -4.5f), "Phone Shock.wav", .64f, 0)));
             return new Threat[] { first, second, vent, phase };
 
             void Front(FrontThreat threat, RouteNode origin, string title, float delay, string knock,
-                string step, float pitch)
+                string step)
             {
                 threat.transform.position = origin.transform.position;
                 Write(threat, ("origin", origin), ("officeEntry", frontEntry), ("office", office),
                     ("intruderName", title), ("firstDelay", delay),
-                    ("steps", Sound("Footsteps", threat.transform, threat.transform.position, step, .52f, pitch)),
-                    ("warning", Sound("Front Door · " + title, level, frontDoor.transform.position, knock, .93f, pitch)));
+                    ("steps", Sound("Footsteps", threat.transform, threat.transform.position, step, .63f)),
+                    ("warning", Sound("Front Door · " + title, level, frontDoor.transform.position, knock, .93f)));
             }
         }
 

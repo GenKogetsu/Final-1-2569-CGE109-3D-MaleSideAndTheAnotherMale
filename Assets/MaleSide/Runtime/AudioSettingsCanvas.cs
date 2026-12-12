@@ -15,6 +15,7 @@ namespace MaleSide
 
         public void Open()
         {
+            audioManager.PlayMenuConfirm();
             bgm.SetValueWithoutNotify(audioManager.BgmVolume);
             sfx.SetValueWithoutNotify(audioManager.SfxVolume);
             UpdateLabel(bgmValue, bgm.value);
@@ -24,6 +25,7 @@ namespace MaleSide
 
         public void Close()
         {
+            audioManager.PlayMenuConfirm();
             panel.SetActive(false);
             PlayerPrefs.Save();
         }

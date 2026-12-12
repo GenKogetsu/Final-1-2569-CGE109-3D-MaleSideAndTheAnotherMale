@@ -54,6 +54,7 @@ namespace MaleSide
             {
                 hidden = !hidden;
                 CloseTools();
+                shift.Audio.PlayHide(hidden);
                 ShiftLog.Info(this, showDebug, nameof(Update), hidden ? "Under desk" : "Seated");
             }
             if (phone.action.WasPressedThisFrame()) TogglePhone();
@@ -62,6 +63,7 @@ namespace MaleSide
             {
                 flashlightOn = !flashlightOn;
                 flashlight.enabled = flashlightOn;
+                shift.Audio.PlayFlashlight(flashlightOn);
             }
 
             if (!phoneOpen)
@@ -80,11 +82,13 @@ namespace MaleSide
             if (!shift.Working || hidden || shift.Battery <= 0) return;
             phoneOpen = !phoneOpen;
             flashlightOn = flashlight.enabled = false;
+            shift.Audio.SetPhoneOpen(phoneOpen);
             SyncCursor();
         }
 
         public void CloseTools()
         {
+            if (phoneOpen) shift.Audio.StopFeed();
             phoneOpen = flashlightOn = flashlight.enabled = false;
             SyncCursor();
         }

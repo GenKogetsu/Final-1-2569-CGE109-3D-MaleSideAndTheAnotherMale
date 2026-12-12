@@ -22,10 +22,13 @@ namespace MaleSide
         {
             Time.timeScale=1;
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
-            newGame.onClick.AddListener(NewGame);continueGame.onClick.AddListener(ShowContinue);
+            newGame.onClick.AddListener(NewGame);
+            continueGame.onClick.AddListener(ShowContinue);
+            continueGame.onClick.AddListener(audioManager.PlayMenuConfirm);
             settings.onClick.AddListener(audioSettings.Open);
             quit.GetComponent<HoldToExit>().Completed.AddListener(Application.Quit);
             back.onClick.AddListener(ShowHome);
+            back.onClick.AddListener(audioManager.PlayMenuConfirm);
             for(int i=0;i<sideButtons.Length;i++){int side=i+1;sideButtons[i].onClick.AddListener(()=>PlaySide(side));}
             ShowHome();
         }

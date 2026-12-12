@@ -8,12 +8,16 @@ namespace MaleSide
     {
         const string BgmKey = "MaleSide.Audio.BGM";
         const string SfxKey = "MaleSide.Audio.SFX";
-        [SerializeField] AudioMixerGroup bgmGroup;
+        [SerializeField] AudioMixerGroup bgmGroup, sfxGroup;
         [SerializeField] AudioSource menuMusic, officeAmbience, lossSting;
+        [SerializeField] AudioClip menuSelect, menuConfirm, shiftComplete;
+        [SerializeField] AudioClip phoneRaise, phoneLower, cameraSwitch, cctvFeed;
+        [SerializeField] AudioClip flashlightOn, flashlightOff, hideUnderDesk, leaveDesk;
+        [SerializeField] AudioClip batteryLow, phoneOffline, ductMotor;
         [SerializeField] bool showDebug;
         readonly Dictionary<AudioSource, float> mixLevels = new();
         readonly HashSet<AudioSource> active = new();
-        AudioSource playingMusic;
+        AudioSource playingMusic, feedback, feed, motor;
         bool paused;
 
         public float BgmVolume => Mathf.Clamp01(PlayerPrefs.GetFloat(BgmKey, .8f));
@@ -21,8 +25,60 @@ namespace MaleSide
 
         void Awake()
         {
+            feedback = CreateEffect();
+            if (cctvFeed) feed = CreateEffect(cctvFeed, .24f, true);
+            if (ductMotor) motor = CreateEffect(ductMotor, .54f);
             foreach (var emitter in Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include))
                 if (Local(emitter)) AdjustVolume(emitter);
+        }
+
+        AudioSource CreateEffect(AudioClip clip = null, float volume = 1, bool loop = false)
+        {
+            var source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.outputAudioMixerGroup = sfxGroup;
+            source.clip = clip;
+            source.volume = volume;
+            source.loop = loop;
+            return source;
+        }
+
+        public void PlayMenuSelect() => Play(menuSelect, .46f);
+        public void PlayMenuConfirm() => Play(menuConfirm, .63f);
+        public void PlayCameraSwitch() => Play(cameraSwitch, .55f);
+        public void PlayFlashlight(bool on) => Play(on ? flashlightOn : flashlightOff, .62f);
+        public void PlayHide(bool hidden) => Play(hidden ? hideUnderDesk : leaveDesk, .55f);
+        public void PlayLowBattery() => Play(batteryLow, .57f);
+        public void PlayOffline() => Play(phoneOffline, .64f);
+
+        public void SetPhoneOpen(bool open)
+        {
+            Play(open ? phoneRaise : phoneLower, .56f);
+            if (open) StartEffect(feed);
+            else StopFeed();
+        }
+
+        public void StopFeed() => StopEffect(feed);
+        public void StartMotor() => StartEffect(motor);
+        public void StopMotor() => StopEffect(motor);
+
+        void StartEffect(AudioSource source)
+        {
+            if (paused || !source) return;
+            source.Play();
+            active.Add(source);
+        }
+
+        void StopEffect(AudioSource source)
+        {
+            if (source && active.Remove(source)) source.Stop();
+        }
+
+        void Play(AudioClip clip, float volume)
+        {
+            if (paused || !clip || !feedback) return;
+            feedback.PlayOneShot(clip, volume);
+            active.Add(feedback);
         }
 
         public void SetBgmVolume(float value) => ChangeVolume(BgmKey, value);
@@ -72,6 +128,7 @@ namespace MaleSide
             if (state == ShiftStatus.Briefing) StartLoop(menuMusic);
             if (state == ShiftStatus.Working) StartLoop(officeAmbience);
             if (state == ShiftStatus.Lost) Play(lossSting);
+            if (state == ShiftStatus.Survived) Play(shiftComplete, .76f);
         }
 
         public void StopAll()

@@ -196,22 +196,34 @@ namespace MaleSide.Editor
         {
             var ambience = Group("Office Soundscape", level).transform;
             var origin = P(7, 6, -5);
-            var menu = Sound("Menu Score", ambience, origin, "Menu Score.ogg", .31f, spatialBlend: 0, bgm: true);
-            var officeLoop = Sound("Office Drone", ambience, origin, "Office Drone.ogg", .19f, spatialBlend: 0, bgm: true);
-            var sting = Sound("Game Over Sting", ambience, origin, "Loss Sting.wav", .51f, spatialBlend: 0);
-            Write(audioManager, ("bgmGroup", music), ("menuMusic", menu), ("officeAmbience", officeLoop), ("lossSting", sting));
+            var menu = Sound("Menu Score", ambience, origin, "Menu Score.wav", .85f, spatialBlend: 0, bgm: true);
+            var officeLoop = Sound("Office Drone", ambience, origin, "Office Drone.wav", .46f, spatialBlend: 0, bgm: true);
+            var sting = Sound("Game Over Sting", ambience, origin, "Loss Sting.wav", .68f, spatialBlend: 0);
+            Write(audioManager, ("bgmGroup", music), ("sfxGroup", effects), ("menuMusic", menu),
+                ("officeAmbience", officeLoop), ("lossSting", sting), ("menuConfirm", Clip("Menu Confirm.wav")),
+                ("shiftComplete", Clip("Shift Complete.wav")), ("phoneRaise", Clip("Phone Raise.wav")),
+                ("phoneLower", Clip("Phone Lower.wav")), ("cameraSwitch", Clip("Camera Switch.wav")),
+                ("cctvFeed", Clip("CCTV Feed.wav")), ("flashlightOn", Clip("Flashlight On.wav")),
+                ("flashlightOff", Clip("Flashlight Off.wav")), ("hideUnderDesk", Clip("Hide Under Desk.wav")),
+                ("leaveDesk", Clip("Leave Desk.wav")), ("batteryLow", Clip("Battery Low.wav")),
+                ("phoneOffline", Clip("Phone Offline.wav")), ("ductMotor", Clip("Duct Motor.wav")));
+        }
+
+        static AudioClip Clip(string name)
+        {
+            string path = Root + "/Audio/Day Shift/" + name;
+            var audioClip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+            if (!audioClip) throw new FileNotFoundException("Missing authored audio clip", path);
+            return audioClip;
         }
 
         static AudioSource Sound(string name, Transform parent, Vector3 position, string clip, float volume,
-            float pitch = 1, float spatialBlend = 1, bool bgm = false)
+            float spatialBlend = 1, bool bgm = false)
         {
-            string path = Root + "/Audio/Horror/" + clip;
-            var audioClip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
-            if (!audioClip) throw new FileNotFoundException("Missing authored audio clip", path);
             var emitter = Mark(name, parent, position).gameObject.AddComponent<AudioSource>();
             emitter.playOnAwake = false;
             emitter.outputAudioMixerGroup = bgm ? music : effects;
-            emitter.clip = audioClip;
+            emitter.clip = Clip(clip);
             emitter.loop = bgm;
             emitter.spatialBlend = spatialBlend;
             emitter.rolloffMode = AudioRolloffMode.Linear;
@@ -219,7 +231,6 @@ namespace MaleSide.Editor
             emitter.maxDistance = 19;
             emitter.dopplerLevel = 0;
             emitter.volume = volume;
-            emitter.pitch = pitch;
             return emitter;
         }
 

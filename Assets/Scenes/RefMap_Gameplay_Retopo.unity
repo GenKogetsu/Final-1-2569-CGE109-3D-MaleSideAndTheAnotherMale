@@ -1890,10 +1890,10 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 4297438192068811074, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 9130862b626085644b283c82ee6a2c56, type: 3}
+  m_Resource: {fileID: 8300000, guid: 2b9f82387f4e4e56b933a8e1782b409f, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.52
-  m_Pitch: 0.7
+  m_Volume: 0.63
+  m_Pitch: 1
   Loop: 0
   Mute: 0
   Spatialize: 0
@@ -26926,10 +26926,10 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 4297438192068811074, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 96c7d2d39cc969643aa8b06e979cc7f1, type: 3}
+  m_Resource: {fileID: 8300000, guid: 3509040280a747f9aa69552413ca5ed4, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0.93
-  m_Pitch: 0.7
+  m_Pitch: 1
   Loop: 0
   Mute: 0
   Spatialize: 0
@@ -32792,10 +32792,10 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 4297438192068811074, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 9e5e7d7cbbe0ac544bbfb88e8372e57a, type: 3}
+  m_Resource: {fileID: 8300000, guid: 6eefd5fb991f49f4a6eb11f94915a525, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0.91
-  m_Pitch: 0.91
+  m_Pitch: 1
   Loop: 0
   Mute: 0
   Spatialize: 0
@@ -33758,9 +33758,9 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 4297438192068811074, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: e23c587fb7a7eea4fbddc2251dcd104d, type: 3}
+  m_Resource: {fileID: 8300000, guid: 1d526ce95cb0403c9bbbd5349a5570db, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.51
+  m_Volume: 0.68
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -44576,9 +44576,9 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: -2297645355381497367, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: af75e219177c7ba43bdd27336ed7a75d, type: 3}
+  m_Resource: {fileID: 8300000, guid: 227205c3b0ab4137afb2ac5948f993ec, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.19
+  m_Volume: 0.46
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -53082,10 +53082,10 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 4297438192068811074, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: a6035578c629b794bba594f880ece024, type: 3}
+  m_Resource: {fileID: 8300000, guid: 795b8c9242f54f83a1d7d86390df7fb1, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0.93
-  m_Pitch: 0.85
+  m_Pitch: 1
   Loop: 0
   Mute: 0
   Spatialize: 0
@@ -54749,10 +54749,10 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 4297438192068811074, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: e012035ee1146454f86291cad9eec47f, type: 3}
+  m_Resource: {fileID: 8300000, guid: bfa9f2f1a77e4550b634b14da2ae8f31, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0.87
-  m_Pitch: 0.84
+  m_Pitch: 1
   Loop: 0
   Mute: 0
   Spatialize: 0
@@ -63172,7 +63172,7 @@ Transform:
   m_GameObject: {fileID: 1378651046}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.75, y: 4, z: 6.3}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -63189,10 +63189,10 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 4297438192068811074, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: b0f5798a137e74c4bbfb0bf197e0a851, type: 3}
+  m_Resource: {fileID: 8300000, guid: 8cf1933cb7904c3480fd4dc2b964e122, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0.76
-  m_Pitch: 0.85
+  m_Pitch: 1
   Loop: 0
   Mute: 0
   Spatialize: 0
@@ -78067,6 +78067,20 @@ MonoBehaviour:
   menuMusic: {fileID: 1854310679}
   officeAmbience: {fileID: 997847120}
   lossSting: {fileID: 751072984}
+  sfxGroup: {fileID: 4297438192068811074, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
+  batteryLow: {fileID: 8300000, guid: c5900491acdd4b3da0306333a97b2e07, type: 3}
+  cameraSwitch: {fileID: 8300000, guid: b058a8dd0ea54562868cda507fef27ca, type: 3}
+  ductMotor: {fileID: 8300000, guid: a2ac6e8abfbc45679a208600a449f618, type: 3}
+  flashlightOff: {fileID: 8300000, guid: b4957992cfcf4211bfa8f542c9a22a5a, type: 3}
+  flashlightOn: {fileID: 8300000, guid: eb085d5d2b0444b49b36627010d07c52, type: 3}
+  hideUnderDesk: {fileID: 8300000, guid: 3b421a60b28341cfbc800c94d7f2bd11, type: 3}
+  leaveDesk: {fileID: 8300000, guid: 1f56ee27f13445b1a1454a7f4cfd835d, type: 3}
+  menuConfirm: {fileID: 8300000, guid: d74cc2230e204948ab88d5ec2289d26c, type: 3}
+  phoneLower: {fileID: 8300000, guid: 797e0aae6f9f4749ae9e7b456682ddb3, type: 3}
+  phoneOffline: {fileID: 8300000, guid: 4f830c3778fa4df4980346e122b00ba0, type: 3}
+  phoneRaise: {fileID: 8300000, guid: b97238861cbe4161ba54ae4694bd20ac, type: 3}
+  shiftComplete: {fileID: 8300000, guid: 83b9c5c0e4a34d1080771a2db29b9485, type: 3}
+  cctvFeed: {fileID: 8300000, guid: e3456919f87b4de69f0b6531faa8bc35, type: 3}
   showDebug: 0
 --- !u!4 &1633341053
 Transform:
@@ -78755,7 +78769,7 @@ Transform:
   m_GameObject: {fileID: 1648915750}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.75, y: 4, z: 6.3}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -78772,10 +78786,10 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 4297438192068811074, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 072d8dfc13632684082589c4680da012, type: 3}
+  m_Resource: {fileID: 8300000, guid: ef70cfc8b9b84edd83ad91a7ee963ad5, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.48
-  m_Pitch: 0.88
+  m_Volume: 0.53
+  m_Pitch: 1
   Loop: 0
   Mute: 0
   Spatialize: 0
@@ -78818,7 +78832,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 1
+      value: 0.42
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -88906,9 +88920,9 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: -2297645355381497367, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 159370498c4ff3541ba77d72b52de7a9, type: 3}
+  m_Resource: {fileID: 8300000, guid: 84f9793b606346708bdd193bc9a24385, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.31
+  m_Volume: 0.85
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -97590,10 +97604,10 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 4297438192068811074, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 19d9d75008f66fc44a079d3df9960de8, type: 3}
+  m_Resource: {fileID: 8300000, guid: 9585e6365e664e1c91177b528c04e788, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.52
-  m_Pitch: 0.85
+  m_Volume: 0.63
+  m_Pitch: 1
   Loop: 0
   Mute: 0
   Spatialize: 0
@@ -98828,7 +98842,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 4297438192068811074, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: a3d2febe89f84ad419f3386c43281009, type: 3}
+  m_Resource: {fileID: 8300000, guid: 9d8233d520514e809e99a7aef9734c07, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0.7
   m_Pitch: 1
@@ -99679,10 +99693,10 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 4297438192068811074, guid: 6af95bb8187c68b45ada2970c56c17d0, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 9d66a5569dff3784ebb04891585e27d6, type: 3}
+  m_Resource: {fileID: 8300000, guid: 5d3fffdaa52c45a690ff9d3efda06f23, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0.64
-  m_Pitch: 1.18
+  m_Pitch: 1
   Loop: 0
   Mute: 0
   Spatialize: 0
@@ -99725,7 +99739,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 1
+      value: 0
       inSlope: 0
       outSlope: 0
       tangentMode: 0

@@ -10,6 +10,7 @@ namespace MaleSide
     public sealed class ShiftDirector : MonoBehaviour
     {
         const string SaveKey = "MaleSide.HighestUnlockedSide";
+        const float LowBattery = 20;
         [EditOnInspector, SerializeField] ShiftTuning tuning;
         [SerializeField] Threat[] threats;
         [SerializeField] OfficeControls office;
@@ -21,6 +22,7 @@ namespace MaleSide
         readonly StateMachine<ShiftDirector> machine = new();
 
         public ShiftTuning Tuning => tuning;
+        public AudioManager Audio => audioManager;
         public ShiftStatus Status => status;
         public int HighestUnlocked => Mathf.Clamp(PlayerPrefs.GetInt(SaveKey, 1), 1, ShiftTuning.FinalSide);
         public int Side { get; private set; } = 1;
@@ -49,6 +51,7 @@ namespace MaleSide
         {
             int side = MainMenuController.ConsumeSide();
             StartSide(side > 0 ? side : 1);
+            if (side > 0) audioManager.PlayMenuConfirm();
         }
         public void MainMenu() => MainMenuController.ReturnToMenu();
         void Update() => machine.Update();
@@ -114,8 +117,14 @@ namespace MaleSide
 
         void Drain(float amount)
         {
+            float previous = Battery;
             Battery = Mathf.Max(0, Battery - amount);
-            if (Battery == 0) office.CloseTools();
+            if (previous > 0 && Battery == 0)
+            {
+                office.CloseTools();
+                audioManager.PlayOffline();
+            }
+            else if (previous > LowBattery && Battery <= LowBattery) audioManager.PlayLowBattery();
         }
 
         void Tick(float delta)
