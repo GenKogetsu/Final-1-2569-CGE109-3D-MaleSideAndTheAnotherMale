@@ -6,23 +6,28 @@ namespace MaleSide
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class ClockIcon : MaskableGraphic
     {
+        [SerializeField, Range(.05f, .5f)] float radiusFraction = .43f;
+        [SerializeField, Range(.01f, .5f)] float strokeFraction = .13f;
+        [SerializeField, Range(8, 128)] int segments = 48;
+        [SerializeField, Range(0, 1)] float minuteHandLength = .62f;
+        [SerializeField, Range(0, 1)] float hourHandLength = .46f;
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
             var rect = rectTransform.rect;
             Vector2 center = rect.center;
-            float radius = Mathf.Min(rect.width, rect.height) * .43f;
-            float stroke = radius * .13f;
-            for (int i = 0; i < 48; i++)
+            float radius = Mathf.Min(rect.width, rect.height) * radiusFraction;
+            float stroke = radius * strokeFraction;
+            for (int i = 0; i < segments; i++)
             {
-                float a = i * Mathf.PI * 2 / 48, b = (i + 1) * Mathf.PI * 2 / 48;
+                float a = i * Mathf.PI * 2 / segments, b = (i + 1) * Mathf.PI * 2 / segments;
                 Quad(mesh, center + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius,
                     center + new Vector2(Mathf.Cos(b), Mathf.Sin(b)) * radius,
                     center + new Vector2(Mathf.Cos(b), Mathf.Sin(b)) * (radius - stroke),
                     center + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (radius - stroke));
             }
-            Line(mesh, center, center + Vector2.up * radius * .62f, stroke);
-            Line(mesh, center, center + Vector2.left * radius * .46f, stroke);
+            Line(mesh, center, center + Vector2.up * radius * minuteHandLength, stroke);
+            Line(mesh, center, center + Vector2.left * radius * hourHandLength, stroke);
         }
         void Line(VertexHelper mesh, Vector2 from, Vector2 to, float width)
         {

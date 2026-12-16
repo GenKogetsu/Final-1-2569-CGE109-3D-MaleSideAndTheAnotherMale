@@ -33,7 +33,7 @@ namespace MaleSide
             ShiftLog.Info(this, showDebug, nameof(View), enabled ? "Live" : "Off");
         }
 
-        void OnDrawGizmosSelected()
+        void OnDrawGizmos()
         {
             if (!feed) return;
             var origin = feed.transform.position;

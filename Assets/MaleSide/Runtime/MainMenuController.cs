@@ -15,6 +15,10 @@ namespace MaleSide
         [SerializeField] AudioManager audioManager;
         [SerializeField] TMP_Text progress;
         [SerializeField] string gameplayScene = "RefMap_Gameplay";
+        [Header("UI Text")]
+        [SerializeField] string unlockedSideFormat = "SIDE {0:00}\nUNLOCKED";
+        [SerializeField] string lockedSideFormat = "SIDE {0:00}\nLOCKED";
+        [SerializeField] string progressFormat = "{0} / {1} SIDES UNLOCKED";
         public const string ProgressKey = "MaleSide.HighestUnlockedSide";
         public static int PendingSide { get; private set; }
         public static int HighestUnlocked => Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey,1),1,ShiftTuning.FinalSide);
@@ -40,13 +44,13 @@ namespace MaleSide
             for(int i=0;i<sideButtons.Length;i++)
             {
                 bool unlocked=i<HighestUnlocked;sideButtons[i].interactable=unlocked;
-                sideButtons[i].GetComponentInChildren<TMP_Text>().text=unlocked?$"SIDE {i+1:00}\nUNLOCKED":$"SIDE {i+1:00}\nLOCKED";
+                sideButtons[i].GetComponentInChildren<TMP_Text>().text=string.Format(unlocked?unlockedSideFormat:lockedSideFormat,i+1);
             }
         }
         public void ShowHome()
         {
             home.SetActive(true);nights.SetActive(false);
-            progress.text=$"{HighestUnlocked} / {ShiftTuning.FinalSide} SIDES UNLOCKED";
+            progress.text=string.Format(progressFormat,HighestUnlocked,ShiftTuning.FinalSide);
         }
         public void PlaySide(int side)
         {

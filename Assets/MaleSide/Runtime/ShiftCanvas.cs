@@ -17,6 +17,19 @@ namespace MaleSide
         [SerializeField] Button shock, lockA, lockB;
         [SerializeField] bool showDebug;
         [SerializeField] PhonePresentation phonePresentation;
+        [Header("UI Text")]
+        [SerializeField] string pursuitFormat = "{0}  /  CONTAINMENT LOST";
+        [SerializeField] string completeTitle = "Shift complete", gameOverTitle = "Game over";
+        [SerializeField] string unlockedFormat = "Side {0} is unlocked.", allCompleteText = "All seven Sides complete.";
+        [SerializeField] string batteryText = "Battery";
+        [SerializeField] string hiddenHint = "UNDER DESK  ·  Q / Mouse Forward to rise";
+        [SerializeField] string phoneHint = "E / Right Click to put the phone away";
+        [SerializeField] string offlineHint = "PHONE OFFLINE  ·  Q / Mouse Forward to hide";
+        [SerializeField] string controlsHint = "E  CCTV     F  FLASHLIGHT     Q  HIDE     ESC  PAUSE";
+        [SerializeField] string cameraFormat = "CAM {0:00}  /  FLOOR {1}  /  {2}";
+        [SerializeField] string shockFormat = "SHOCK {0}", phaseFormat = "Presence phase {0} / 4";
+        [SerializeField] string lockingFormat = "LOCKING {0} · {1:0.0}s";
+        [SerializeField] string lockedFormat = "DUCT {0} LOCKED", lockFormat = "LOCK DUCT {0}";
         int cameraIndex, liveIndex = -1;
         public int CameraIndex => cameraIndex;
         public SecurityCamera CurrentCamera => cameras[cameraIndex];
@@ -34,37 +47,37 @@ namespace MaleSide
             if (phonePresentation) phonePresentation.SetVisible(viewing);
             else Set(phone, viewing);
             SetLive(viewing ? cameraIndex : -1);
-            if (pursuitLabel) pursuitLabel.text = $"{phaseEnemy.LocationName.ToUpperInvariant()}  /  CONTAINMENT LOST";
+            if (pursuitLabel) pursuitLabel.text = string.Format(pursuitFormat, phaseEnemy.LocationName.ToUpperInvariant());
 
             if (!working)
             {
                 if (status == ShiftStatus.Survived)
                 {
-                    result.text = "Shift complete";
+                    result.text = completeTitle;
                     reason.text = shift.Side < ShiftTuning.FinalSide
-                        ? $"Side {shift.Side + 1} is unlocked." : "All seven Sides complete.";
+                        ? string.Format(unlockedFormat, shift.Side + 1) : allCompleteText;
                 }
                 else if (status == ShiftStatus.Lost)
                 {
-                    result.text = "Game over";
+                    result.text = gameOverTitle;
                     reason.text = shift.LossReason;
                 }
                 return;
             }
 
             clock.text = shift.Clock;
-            battery.text = "Battery";
-            officeHint.text = office.Hidden ? "UNDER DESK  ·  Q / Mouse Forward to rise"
-                : viewing ? "E / Right Click to put the phone away"
-                : shift.Battery == 0 ? "PHONE OFFLINE  ·  Q / Mouse Forward to hide"
-                : "E  CCTV     F  FLASHLIGHT     Q  HIDE     ESC  PAUSE";
+            battery.text = batteryText;
+            officeHint.text = office.Hidden ? hiddenHint
+                : viewing ? phoneHint
+                : shift.Battery == 0 ? offlineHint
+                : controlsHint;
             if (!viewing) return;
 
             var current = cameras[cameraIndex];
-            cameraName.text = $"CAM {current.Number:00}  /  FLOOR {current.Floor}  /  {current.RoomName}";
+            cameraName.text = string.Format(cameraFormat, current.Number, current.Floor, current.RoomName);
             Set(shockPanel, ViewingShockCamera);
-            if (shockLabel) shockLabel.text = $"SHOCK {phaseEnemy.LocationName.ToUpperInvariant()}";
-            phase.text = $"Presence phase {phaseEnemy.Phase} / 4";
+            if (shockLabel) shockLabel.text = string.Format(shockFormat, phaseEnemy.LocationName.ToUpperInvariant());
+            phase.text = string.Format(phaseFormat, phaseEnemy.Phase);
             shock.interactable = CanShock();
             ShowVent(0, "A", lockA, ventA);
             ShowVent(1, "B", lockB, ventB);
@@ -87,9 +100,9 @@ namespace MaleSide
             if (locking)
             {
                 float seconds = Mathf.Ceil(vents.RemainingLockTime * 10) / 10;
-                label.text = $"LOCKING {name} · {seconds:0.0}s";
+                label.text = string.Format(lockingFormat, name, seconds);
             }
-            else label.text = locked ? $"DUCT {name} LOCKED" : $"LOCK DUCT {name}";
+            else label.text = string.Format(locked ? lockedFormat : lockFormat, name);
         }
 
         public void SelectCamera(int index)

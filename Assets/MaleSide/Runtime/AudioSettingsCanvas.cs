@@ -10,6 +10,7 @@ namespace MaleSide
         [SerializeField] GameObject panel;
         [SerializeField] Slider bgm, sfx;
         [SerializeField] TMP_Text bgmValue, sfxValue;
+        [SerializeField] string valueFormat = "{0}%";
 
         public bool IsOpen => panel.activeSelf;
 
@@ -42,6 +43,6 @@ namespace MaleSide
             UpdateLabel(sfxValue, value);
         }
 
-        static void UpdateLabel(TMP_Text label, float value) => label.text = $"{Mathf.RoundToInt(value * 100)}%";
+        void UpdateLabel(TMP_Text label, float value) => label.text = string.Format(valueFormat, Mathf.RoundToInt(value * 100));
     }
 }

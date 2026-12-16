@@ -9,20 +9,26 @@ namespace MaleSide
         [SerializeField] RectTransform scan;
         [SerializeField] TMP_Text timecode;
         [SerializeField] CanvasGroup recording;
+        [Header("Atmosphere")]
+        [SerializeField] float warningBaseIntensity = 18f, warningPulseIntensity = 2f, warningPulseSpeed = 1.7f;
+        [SerializeField] float scanSpeed = 28f, scanDistance = 900f;
+        [SerializeField] float recordingBaseAlpha = .65f, recordingPulseAlpha = .35f, recordingPulseSpeed = 2f;
+        [SerializeField] int startHour = 9, durationHours = 7;
+        [SerializeField] string timecodeFormat = "CAM 09   /   {0:00}:{1:00}:{2:00}";
         float elapsed;
         int lastSecond = -1;
 
         void Update()
         {
             elapsed += Time.unscaledDeltaTime;
-            if (warningLight) warningLight.intensity = 18f + Mathf.Sin(elapsed * 1.7f) * 2f;
-            if (scan) scan.anchoredPosition = new Vector2(0, -Mathf.Repeat(elapsed * 28, 900));
-            if (recording) recording.alpha = .65f + .35f * Mathf.Sin(elapsed * 2);
-            int second = Mathf.Min(Mathf.FloorToInt(elapsed), 7 * 3600);
+            if (warningLight) warningLight.intensity = warningBaseIntensity + Mathf.Sin(elapsed * warningPulseSpeed) * warningPulseIntensity;
+            if (scan) scan.anchoredPosition = new Vector2(0, -Mathf.Repeat(elapsed * scanSpeed, Mathf.Max(.01f, scanDistance)));
+            if (recording) recording.alpha = recordingBaseAlpha + recordingPulseAlpha * Mathf.Sin(elapsed * recordingPulseSpeed);
+            int second = Mathf.Min(Mathf.FloorToInt(elapsed), durationHours * 3600);
             if (timecode && second != lastSecond)
             {
                 lastSecond = second;
-                timecode.text = $"CAM 09   /   {9 + second / 3600:00}:{second / 60 % 60:00}:{second % 60:00}";
+                timecode.text = string.Format(timecodeFormat, startHour + second / 3600, second / 60 % 60, second % 60);
             }
         }
     }

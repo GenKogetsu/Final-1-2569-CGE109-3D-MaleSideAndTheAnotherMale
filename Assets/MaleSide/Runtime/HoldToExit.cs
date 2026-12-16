@@ -11,6 +11,7 @@ namespace MaleSide
     {
         [SerializeField, Min(.25f)] float holdSeconds = 2;
         [SerializeField] RectTransform fill;
+        [SerializeField] float resetSpeed = 4f;
         [SerializeField] UnityEvent completed = new();
         float elapsed;
         bool pointerHeld, fired;
@@ -33,7 +34,7 @@ namespace MaleSide
             if(holding && !fired)elapsed+=Time.unscaledDeltaTime;
             if(!holding){elapsed=0;fired=false;}
             float target=holding?Mathf.SmoothStep(0,1,Mathf.Clamp01(elapsed/holdSeconds)):0;
-            Progress=holding?target:Mathf.MoveTowards(Progress,0,Time.unscaledDeltaTime*4);
+            Progress=holding?target:Mathf.MoveTowards(Progress,0,Time.unscaledDeltaTime*resetSpeed);
             if(fill)fill.anchorMax=new Vector2(Progress,1);
             if(!fired && holding && elapsed>=holdSeconds){fired=true;completed.Invoke();}
         }
