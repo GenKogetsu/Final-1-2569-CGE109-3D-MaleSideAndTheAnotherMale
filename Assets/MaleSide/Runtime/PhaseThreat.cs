@@ -75,7 +75,6 @@ namespace MaleSide
                 pursuitRetries = 0;
                 pursuitProgress = transform.position;
                 pursuitStallTime = 0;
-                shift.BeginPursuit();
                 OnMovementStarted();
             }
             else
@@ -106,7 +105,6 @@ namespace MaleSide
             StopMovement();
             phase = 3;
             NextCheck = Mathf.Max(1, firstDelay);
-            shift.EndPursuit();
         }
     }
 }
