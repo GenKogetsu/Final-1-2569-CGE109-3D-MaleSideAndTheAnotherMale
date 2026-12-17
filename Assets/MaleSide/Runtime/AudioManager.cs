@@ -160,5 +160,13 @@ namespace MaleSide
             active.Add(emitter);
             ShiftLog.Info(this, showDebug, nameof(Play), emitter.name);
         }
+
+        public void PlayPursuit(AudioSource emitter)
+        {
+            if (!Local(emitter) || !emitter.clip) return;
+            mixLevels[emitter] = 1;
+            emitter.spatialBlend = 0;
+            Play(emitter);
+        }
     }
 }

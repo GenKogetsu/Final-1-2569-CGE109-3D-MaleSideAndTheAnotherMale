@@ -12,7 +12,7 @@ namespace MaleSide
         [SerializeField] PhaseThreat phaseEnemy;
         [SerializeField] SecurityCamera[] cameras;
         [SerializeField] GameObject hud, phone, pause, outcome, pursuit, shockPanel;
-        [SerializeField] TMP_Text clock, battery, officeHint, cameraName, ventA, ventB, result, reason;
+        [SerializeField] TMP_Text clock, battery, officeHint, cameraName, phase, ventA, ventB, result, reason;
         [SerializeField] TMP_Text shockLabel, pursuitLabel;
         [SerializeField] Button shock, lockA, lockB;
         [SerializeField] bool showDebug;
@@ -34,6 +34,11 @@ namespace MaleSide
         public int CameraIndex => cameraIndex;
         public SecurityCamera CurrentCamera => cameras[cameraIndex];
         bool ViewingShockCamera => phaseEnemy.ShockCamera ? CurrentCamera == phaseEnemy.ShockCamera : CurrentCamera.Number == 9;
+
+        void Awake()
+        {
+            if (phase) phase.gameObject.SetActive(false);
+        }
 
         void LateUpdate()
         {

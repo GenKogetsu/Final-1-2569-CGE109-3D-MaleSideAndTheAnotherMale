@@ -6,27 +6,52 @@ namespace MaleSide
     {
         [SerializeField] Animator animator;
         [SerializeField] CanvasGroup phoneCanvas;
-        static readonly int Open = Animator.StringToHash("Open");
-        static readonly int Viewing = Animator.StringToHash("Viewing");
+        const float RaiseDuration = .45f;
+        const float LowerDuration = .3f;
+        RectTransform phoneFrame;
+        CanvasGroup liveFeed;
+        float progress;
         bool requested;
-        public bool Ready => requested && animator.GetCurrentAnimatorStateInfo(0).shortNameHash == Viewing
-            && !animator.IsInTransition(0);
+        public bool Ready => requested && progress >= 1;
 
         void Awake()
         {
-            phoneCanvas.alpha = 0;
+            phoneFrame = animator.transform.Find("Phone Frame") as RectTransform;
+            var feed = animator.transform.Find("Phone Frame/Feed Border/Live Feed");
+            if (feed) feed.TryGetComponent(out liveFeed);
+            animator.enabled = false;
+            ApplyPose();
             phoneCanvas.interactable = phoneCanvas.blocksRaycasts = false;
             animator.gameObject.SetActive(true);
         }
 
+        void Update()
+        {
+            float target = requested ? 1 : 0;
+            float duration = requested ? RaiseDuration : LowerDuration;
+            progress = Mathf.MoveTowards(progress, target, Time.deltaTime / duration);
+            ApplyPose();
+            phoneCanvas.interactable = phoneCanvas.blocksRaycasts = Ready;
+        }
+
         public void SetVisible(bool visible)
         {
-            if (requested != visible)
+            requested = visible;
+        }
+
+        void ApplyPose()
+        {
+            if (phoneFrame)
             {
-                requested = visible;
-                animator.SetBool(Open, visible);
+                var position = phoneFrame.anchoredPosition;
+                position.y = Mathf.Lerp(-1000, 0, progress);
+                phoneFrame.anchoredPosition = position;
+                phoneFrame.localScale = new Vector3(Mathf.Lerp(.82f, 1, progress),
+                    Mathf.Lerp(.82f, 1, progress), 1);
+                phoneFrame.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(-9, 0, progress));
             }
-            phoneCanvas.interactable = phoneCanvas.blocksRaycasts = Ready;
+            phoneCanvas.alpha = Mathf.Clamp01((progress - .66f) / .34f);
+            if (liveFeed) liveFeed.alpha = progress > 0 ? 1 : 0;
         }
     }
 }

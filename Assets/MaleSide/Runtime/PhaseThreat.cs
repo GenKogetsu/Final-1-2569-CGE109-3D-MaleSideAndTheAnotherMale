@@ -20,7 +20,11 @@ namespace MaleSide
         public SecurityCamera ShockCamera => shockCamera;
         public string LocationName => shockCamera ? shockCamera.RoomName : "CAM 09";
 
-        protected override void OnMovementStarted() => audioManager.Play(phase == 4 ? rush : buildup);
+        protected override void OnMovementStarted()
+        {
+            if (phase == 4) audioManager.PlayPursuit(rush);
+            else audioManager.Play(buildup);
+        }
 
         public override void ResetThreat()
         {
