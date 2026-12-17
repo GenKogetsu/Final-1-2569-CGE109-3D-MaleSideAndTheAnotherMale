@@ -12,7 +12,7 @@ namespace MaleSide
         [SerializeField] PhaseThreat phaseEnemy;
         [SerializeField] SecurityCamera[] cameras;
         [SerializeField] GameObject hud, phone, pause, outcome, pursuit, shockPanel;
-        [SerializeField] TMP_Text clock, battery, officeHint, cameraName, phase, ventA, ventB, result, reason;
+        [SerializeField] TMP_Text clock, battery, officeHint, cameraName, ventA, ventB, result, reason;
         [SerializeField] TMP_Text shockLabel, pursuitLabel;
         [SerializeField] Button shock, lockA, lockB;
         [SerializeField] bool showDebug;
@@ -27,7 +27,7 @@ namespace MaleSide
         [SerializeField] string offlineHint = "PHONE OFFLINE  ·  Q / Mouse Forward to hide";
         [SerializeField] string controlsHint = "E  CCTV     F  FLASHLIGHT     Q  HIDE     ESC  PAUSE";
         [SerializeField] string cameraFormat = "CAM {0:00}  /  FLOOR {1}  /  {2}";
-        [SerializeField] string shockFormat = "SHOCK {0}", phaseFormat = "Presence phase {0} / 4";
+        [SerializeField] string shockFormat = "SHOCK {0}";
         [SerializeField] string lockingFormat = "LOCKING {0} · {1:0.0}s";
         [SerializeField] string lockedFormat = "DUCT {0} LOCKED", lockFormat = "LOCK DUCT {0}";
         int cameraIndex, liveIndex = -1;
@@ -77,7 +77,6 @@ namespace MaleSide
             cameraName.text = string.Format(cameraFormat, current.Number, current.Floor, current.RoomName);
             Set(shockPanel, ViewingShockCamera);
             if (shockLabel) shockLabel.text = string.Format(shockFormat, phaseEnemy.LocationName.ToUpperInvariant());
-            phase.text = string.Format(phaseFormat, phaseEnemy.Phase);
             shock.interactable = CanShock();
             ShowVent(0, "A", lockA, ventA);
             ShowVent(1, "B", lockB, ventB);

@@ -76,7 +76,7 @@ namespace MaleSide.Editor
             Write(phase, ("phaseStops", stages), ("target", Mark("Pursuit Target", phaseRoute, P(7, 4, -4.0f))),
                 ("rushCorners", Marks(phaseRoute, "Rush", P(6.95f, 4, 2.6f), P(7, 4, -.55f), P(7, 4, -2))),
                 ("buildup", Sound("Signal Whisper", phase.transform, stages[0].position, "Signal Whisper.wav", .53f, .42f)),
-                ("rush", Sound("Signal Rush", phase.transform, stages[0].position, "Signal Rush.wav", .76f, .68f)),
+                ("rush", Sound("Signal Rush", phase.transform, stages[0].position, "Signal Rush.wav", 1f, 0)),
                 ("shock", Sound("Phone Shock", level, P(7, 5.1f, -4.5f), "Phone Shock.wav", .64f, 0)));
             return new Threat[] { first, second, vent, phase };
 

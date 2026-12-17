@@ -87,8 +87,7 @@ namespace MaleSide.Editor
             UnityEventTools.AddIntPersistentListener(a.onClick, locks.Select, 0);
             UnityEventTools.AddIntPersistentListener(b.onClick, locks.Select, 1);
             var shockBox = Plate(device, "CAM 09 Shock", 591, -544, 554, 121, Card, Vector2.up);
-            var phase = Label(shockBox, "Phase", "Presence phase 0 / 4", 17, 11, 515, 28, 21, Warning);
-            var shock = Command(shockBox, "SHOCK CAM 09", 17, 55, 520, 49, true);
+            var shock = Command(shockBox, "SHOCK CAM 09", 17, 35, 520, 49, true);
             Persistent(shock, ui.Shock);
 
             var pause = Overlay(root, "Pause Menu", .77f);
@@ -117,7 +116,7 @@ namespace MaleSide.Editor
                 ("hud", hud.gameObject), ("phone", phone.gameObject),
                 ("pause", pause.gameObject), ("outcome", outcome.gameObject), ("pursuit", pursuit.gameObject),
                 ("shockPanel", shockBox.gameObject), ("clock", clock), ("battery", battery), ("officeHint", officeHint),
-                ("cameraName", cameraName), ("phase", phase), ("ventA", a.GetComponentInChildren<TMP_Text>()),
+                ("cameraName", cameraName), ("ventA", a.GetComponentInChildren<TMP_Text>()),
                 ("ventB", b.GetComponentInChildren<TMP_Text>()), ("result", result), ("reason", reason),
                 ("shock", shock), ("lockA", a), ("lockB", b));
             foreach (var panel in new[] { hud, phone, pause, outcome, pursuit }) panel.gameObject.SetActive(false);
