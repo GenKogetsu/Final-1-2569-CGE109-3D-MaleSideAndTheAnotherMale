@@ -10,7 +10,8 @@ namespace MaleSide
         const string SfxKey = "MaleSide.Audio.SFX";
         [SerializeField] AudioMixerGroup bgmGroup, sfxGroup;
         [SerializeField] AudioSource menuMusic, officeAmbience, lossSting;
-        [SerializeField] AudioClip menuSelect, menuConfirm, shiftComplete;
+        [SerializeField] AudioClip menuSelect, menuConfirm;
+        [UnityEngine.Serialization.FormerlySerializedAs("shiftComplete"), SerializeField] AudioClip sideComplete;
         [SerializeField] AudioClip phoneRaise, phoneLower, cameraSwitch, cctvFeed;
         [SerializeField] AudioClip flashlightOn, flashlightOff, hideUnderDesk, leaveDesk;
         [SerializeField] AudioClip batteryLow, phoneOffline, ductMotor;
@@ -106,9 +107,9 @@ namespace MaleSide
             emitter.volume = original * channel;
         }
 
-        public void ApplyState(ShiftStatus state)
+        public void ApplyState(SideStatus state)
         {
-            if (state == ShiftStatus.Paused)
+            if (state == SideStatus.Paused)
             {
                 paused = true;
                 foreach (var emitter in active)
@@ -116,7 +117,7 @@ namespace MaleSide
                 return;
             }
 
-            if (state == ShiftStatus.Working && paused)
+            if (state == SideStatus.Working && paused)
             {
                 paused = false;
                 foreach (var emitter in active)
@@ -125,10 +126,10 @@ namespace MaleSide
             }
 
             StopAll();
-            if (state == ShiftStatus.Briefing) StartLoop(menuMusic);
-            if (state == ShiftStatus.Working) StartLoop(officeAmbience);
-            if (state == ShiftStatus.Lost) Play(lossSting);
-            if (state == ShiftStatus.Survived) Play(shiftComplete, .76f);
+            if (state == SideStatus.Briefing) StartLoop(menuMusic);
+            if (state == SideStatus.Working) StartLoop(officeAmbience);
+            if (state == SideStatus.Lost) Play(lossSting);
+            if (state == SideStatus.Survived) Play(sideComplete, .76f);
         }
 
         public void StopAll()
@@ -158,7 +159,7 @@ namespace MaleSide
             emitter.PlayOneShot(emitter.clip);
             emitter.pitch = authoredPitch;
             active.Add(emitter);
-            ShiftLog.Info(this, showDebug, nameof(Play), emitter.name);
+            SideLog.Info(this, showDebug, nameof(Play), emitter.name);
         }
 
         public void PlayPursuit(AudioSource emitter)

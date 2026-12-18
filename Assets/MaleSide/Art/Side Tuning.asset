@@ -10,8 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8d35f201d840fda48a57e4278a610a54, type: 3}
-  m_Name: Shift Tuning
-  m_EditorClassIdentifier: Assembly-CSharp::MaleSide.ShiftTuning
+  m_Name: Side Tuning
+  m_EditorClassIdentifier: Assembly-CSharp::MaleSide.SideTuning
   secondsPerHour: 60
   hourlyIntervalIncrease: 0.11
   sideIntervalIncrease: 0.12

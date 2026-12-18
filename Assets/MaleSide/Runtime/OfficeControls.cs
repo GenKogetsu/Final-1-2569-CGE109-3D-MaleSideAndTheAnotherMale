@@ -6,7 +6,7 @@ namespace MaleSide
 {
     public sealed class OfficeControls : MonoBehaviour
     {
-        [SerializeField] ShiftDirector shift;
+        [UnityEngine.Serialization.FormerlySerializedAs("shift"), SerializeField] SideDirector sideDirector;
         [SerializeField] Transform eye, seated, underDesk;
         [SerializeField] Light flashlight;
         [SerializeField] AudioSettingsCanvas audioSettings;
@@ -17,6 +17,7 @@ namespace MaleSide
         float yaw, pitch;
         int suppressTorchFrame = -1;
 
+        public Vector3 PlayerPosition => eye.position;
         public bool PhoneOpen => phoneOpen;
         public bool Hidden => hidden;
         public bool FlashlightOn => flashlightOn;
@@ -43,27 +44,34 @@ namespace MaleSide
 
         void Update()
         {
+            if (sideDirector.JumpscareThreat)
+            {
+                var direction = sideDirector.JumpscareThreat.JumpscareFocus - eye.position;
+                if (direction.sqrMagnitude > .001f)
+                    eye.rotation = Quaternion.Slerp(eye.rotation, Quaternion.LookRotation(direction), 1 - Mathf.Exp(-14 * Time.deltaTime));
+                return;
+            }
             if (pause.action.WasPressedThisFrame())
             {
                 if (audioSettings && audioSettings.IsOpen) audioSettings.Close();
-                else if (shift.Working || shift.Status == ShiftStatus.Paused) shift.TogglePause();
+                else if (sideDirector.Working || sideDirector.Status == SideStatus.Paused) sideDirector.TogglePause();
                 return;
             }
-            if (!shift.Working) return;
+            if (!sideDirector.Working) return;
             if (hide.action.WasPressedThisFrame())
             {
                 hidden = !hidden;
                 CloseTools();
-                shift.Audio.PlayHide(hidden);
-                ShiftLog.Info(this, showDebug, nameof(Update), hidden ? "Under desk" : "Seated");
+                sideDirector.Audio.PlayHide(hidden);
+                SideLog.Info(this, showDebug, nameof(Update), hidden ? "Under desk" : "Seated");
             }
             if (phone.action.WasPressedThisFrame()) TogglePhone();
             if (Time.frameCount != suppressTorchFrame && torch.action.WasPressedThisFrame() &&
-                !phoneOpen && !hidden && shift.Battery > 0)
+                !phoneOpen && !hidden && sideDirector.Battery > 0)
             {
                 flashlightOn = !flashlightOn;
                 flashlight.enabled = flashlightOn;
-                shift.Audio.PlayFlashlight(flashlightOn);
+                sideDirector.Audio.PlayFlashlight(flashlightOn);
             }
 
             if (!phoneOpen)
@@ -79,16 +87,16 @@ namespace MaleSide
 
         public void TogglePhone()
         {
-            if (!shift.Working || hidden || shift.Battery <= 0) return;
+            if (!sideDirector.Working || hidden || sideDirector.Battery <= 0) return;
             phoneOpen = !phoneOpen;
             flashlightOn = flashlight.enabled = false;
-            shift.Audio.SetPhoneOpen(phoneOpen);
+            sideDirector.Audio.SetPhoneOpen(phoneOpen);
             SyncCursor();
         }
 
         public void CloseTools()
         {
-            if (phoneOpen) shift.Audio.StopFeed();
+            if (phoneOpen) sideDirector.Audio.StopFeed();
             phoneOpen = flashlightOn = flashlight.enabled = false;
             SyncCursor();
         }
@@ -103,7 +111,7 @@ namespace MaleSide
 
         public void SyncCursor()
         {
-            var free = !shift.Simulating || phoneOpen;
+            var free = !sideDirector.Simulating || phoneOpen;
             if (!free && Cursor.lockState != CursorLockMode.Locked) suppressTorchFrame = Time.frameCount;
             Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = free;

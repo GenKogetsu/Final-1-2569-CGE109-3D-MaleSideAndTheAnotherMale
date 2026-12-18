@@ -6,7 +6,7 @@ namespace MaleSide
 {
     public sealed class PowerUsageCanvas : MonoBehaviour
     {
-        [SerializeField] ShiftDirector shift;
+        [UnityEngine.Serialization.FormerlySerializedAs("shift"), SerializeField] SideDirector sideDirector;
         [SerializeField] TMP_Text officeUsage, phoneUsage;
         [SerializeField] string officeFormat = "USAGE   {0}";
         [SerializeField] string phoneFormat = "<size=17>BATTERY   /   USAGE</size>\n<size=23>{0}</size>";
@@ -21,12 +21,12 @@ namespace MaleSide
 
         void LateUpdate()
         {
-            float baseline = shift.Tuning.standbyDrain;
-            float usage = baseline > 0 ? shift.PowerUsageMultiplier : shift.PowerDrainPerSecond / .1f;
-            string rate = baseline > 0 ? $"x{usage:0.0}" : $"{shift.PowerDrainPerSecond:0.##}%/s";
-            int battery = Mathf.CeilToInt(shift.Battery);
-            int segments = Mathf.Clamp(Mathf.CeilToInt(1 + Mathf.Max(shift.Tuning.cctvExtraDrain,
-                shift.Tuning.flashlightExtraDrain) / Mathf.Max(.0001f, baseline > 0 ? baseline : .1f)), 1, 8);
+            float baseline = sideDirector.Tuning.standbyDrain;
+            float usage = baseline > 0 ? sideDirector.PowerUsageMultiplier : sideDirector.PowerDrainPerSecond / .1f;
+            string rate = baseline > 0 ? $"x{usage:0.0}" : $"{sideDirector.PowerDrainPerSecond:0.##}%/s";
+            int battery = Mathf.CeilToInt(sideDirector.Battery);
+            int segments = Mathf.Clamp(Mathf.CeilToInt(1 + Mathf.Max(sideDirector.Tuning.cctvExtraDrain,
+                sideDirector.Tuning.flashlightExtraDrain) / Mathf.Max(.0001f, baseline > 0 ? baseline : .1f)), 1, 8);
             if (lastUsage == rate && lastBattery == battery && lastSegments == segments) return;
             lastUsage = rate; lastBattery = battery; lastSegments = segments;
             int filled = Mathf.Clamp(Mathf.CeilToInt(usage), 0, segments);

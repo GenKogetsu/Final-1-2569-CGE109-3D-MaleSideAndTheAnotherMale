@@ -76,7 +76,7 @@ namespace MaleSide
                     }
                     break;
                 case Step.Entering:
-                    if (Advance(delta)) shift.Lose($"{intruderName} reached the office.");
+                    if (ApproachingPlayer || Advance(delta)) AttackPlayer(delta, $"{intruderName} reached the office.");
                     break;
                 case Step.Retreating:
                     if (!Advance(delta)) break;

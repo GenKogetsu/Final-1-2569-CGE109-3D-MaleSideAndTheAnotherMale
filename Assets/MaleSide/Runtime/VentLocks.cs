@@ -5,7 +5,7 @@ namespace MaleSide
 {
     public sealed class VentLocks : MonoBehaviour
     {
-        [SerializeField] ShiftDirector shift;
+        [UnityEngine.Serialization.FormerlySerializedAs("shift"), SerializeField] SideDirector sideDirector;
         [SerializeField] OfficeControls office;
         [SerializeField] AudioManager audioManager;
         [SerializeField] AudioSource latch;
@@ -20,13 +20,13 @@ namespace MaleSide
 
         public void Select(int route)
         {
-            if (!shift.Working || !office.PhoneOpen || route is < 0 or > 1 ||
+            if (!sideDirector.Working || !office.PhoneOpen || route is < 0 or > 1 ||
                 lockedRoute == route || pendingRoute == route) return;
             pendingRoute = route;
             remainingLockTime = lockDuration;
             if (remainingLockTime <= 0) Complete();
             else audioManager.StartMotor();
-            ShiftLog.Info(this, showDebug, nameof(Select), $"Lock requested for duct {(route == 0 ? "A" : "B")}");
+            SideLog.Info(this, showDebug, nameof(Select), $"Lock requested for duct {(route == 0 ? "A" : "B")}");
         }
 
         public void Tick(float delta)
@@ -42,7 +42,7 @@ namespace MaleSide
             pendingRoute = -1;
             audioManager.StopMotor();
             audioManager.Play(latch);
-            ShiftLog.Info(this, showDebug, nameof(Complete), $"Locked duct {(lockedRoute == 0 ? "A" : "B")}");
+            SideLog.Info(this, showDebug, nameof(Complete), $"Locked duct {(lockedRoute == 0 ? "A" : "B")}");
         }
 
         public void ResetLocks()

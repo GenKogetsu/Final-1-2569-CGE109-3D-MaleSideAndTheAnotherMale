@@ -16,7 +16,7 @@ namespace MaleSide
         [ShowNonSerializedField] int route = -1;
         float grace;
 
-        protected override void OnMovementStarted() => audioManager.Play(route == 0 ? cueA : cueB);
+        AudioSource RouteCue => route == 0 ? cueA : cueB;
 
         public override void ResetThreat()
         {
@@ -33,11 +33,14 @@ namespace MaleSide
                 case Step.Waiting:
                     if (!ShouldAct(delta)) break;
                     route = Random.Range(0, 2);
-                    Go(route == 0 ? gateA.position : gateB.position, route == 0 ? ductA : ductB);
+                    if (!PlanMovement(route == 0 ? gateA.position : gateB.position, route == 0 ? ductA : ductB)) { ResetThreat(); break; }
+                    audioManager.Play(RouteCue);
                     step = Step.Crawling;
                     break;
                 case Step.Crawling:
+                    if (MovementFailed) { ResetThreat(); break; }
                     if (!Advance(delta, .5f)) break;
+                    audioManager.Play(RouteCue);
                     grace = reactionWindow;
                     step = Step.AtGate;
                     break;
@@ -45,19 +48,22 @@ namespace MaleSide
                     grace -= delta;
                     if (vents.LockedRoute == route)
                     {
-                        GoBack(origin.position, route == 0 ? ductA : ductB);
+                        if (!PlanMovement(origin.position, route == 0 ? ductA : ductB, true)) { ResetThreat(); break; }
                         step = Step.Retreating;
                         break;
                     }
                     if (grace > 0) break;
-                    Go(officeEntry.position, route == 0 ? exitA : exitB);
+                    if (!PlanMovement(officeEntry.position, route == 0 ? exitA : exitB)) { ResetThreat(); break; }
+                    audioManager.Play(RouteCue);
                     step = Step.Entering;
                     break;
                 case Step.Retreating:
-                    if (Advance(delta, .5f)) ResetThreat();
+                    if (MovementFailed || Advance(delta, .5f)) ResetThreat();
                     break;
                 case Step.Entering:
-                    if (Advance(delta, .5f)) shift.Lose("The crawler entered through the side door.");
+                    if (!ApproachingPlayer && MovementFailed) { ResetThreat(); break; }
+                    if (ApproachingPlayer || Advance(delta, .5f))
+                        AttackPlayer(delta, route == 0 ? "The crawler entered through the front duct." : "The crawler entered through the recording room side duct.");
                     break;
             }
         }

@@ -16,6 +16,7 @@ namespace MaleSide
         Vector3 pursuitProgress;
         float pursuitStallTime;
         int pursuitRetries;
+        bool returning;
         public int Phase => phase;
         public SecurityCamera ShockCamera => shockCamera;
         public string LocationName => shockCamera ? shockCamera.RoomName : "CAM 09";
@@ -29,28 +30,46 @@ namespace MaleSide
         public override void ResetThreat()
         {
             phase = 0;
+            returning = false;
             pursuitRetries = 0;
             pursuitStallTime = 0;
             ResetPosition(phaseStops[0].position);
             NextCheck = firstDelay;
+            PlayAnimationState("Idle Phase 0");
         }
 
         public bool TryShock()
         {
-            if (!shift.Working || phase is < 1 or > 3 || !shift.SpendShock()) return false;
+            if (!sideDirector.Working || phase is < 1 or > 3 || !sideDirector.SpendShock()) return false;
             audioManager.Play(shock);
-            ResetThreat();
-            ShiftLog.Info(this, showDebug, nameof(TryShock), "Returned to phase zero");
+            returning = true;
+            phase = 0;
+            PlanMovement(phaseStops[0].position);
+            PlayAnimationState("Return Walk");
+            SideLog.Info(this, showDebug, nameof(TryShock), "Walking back to phase zero");
             return true;
         }
 
         public override void Tick(float delta)
         {
+            if (returning)
+            {
+                if (MovementFailed)
+                {
+                    PlanMovement(phaseStops[0].position);
+                    return;
+                }
+                if (!Advance(delta)) return;
+                returning = false;
+                NextCheck = firstDelay;
+                PlayAnimationState("Idle Phase 0");
+                return;
+            }
             if (phase == 4)
             {
-                if (Advance(delta, 1, 2.65f))
+                if (ApproachingPlayer || Advance(delta, 1, 2.65f))
                 {
-                    shift.Lose($"The {LocationName} intruder reached you.");
+                    AttackPlayer(delta, $"The {LocationName} intruder reached you.");
                     return;
                 }
                 if ((transform.position - pursuitProgress).sqrMagnitude >= .01f)
@@ -62,7 +81,16 @@ namespace MaleSide
                 if (MovementFailed || pursuitStallTime >= pursuitStallTimeout) RecoverPursuit();
                 return;
             }
-            if (Moving) { Advance(delta); return; }
+            if (Moving)
+            {
+                if (Advance(delta)) PlayAnimationState($"Idle Phase {phase}");
+                return;
+            }
+            if (MovementFailed)
+            {
+                if (PlanMovement(phaseStops[phase].position)) PlayAnimationState($"Walk to Phase {phase}");
+                return;
+            }
             if (!ShouldAct(delta)) return;
             phase++;
             if (phase == 4)
@@ -75,13 +103,18 @@ namespace MaleSide
                 pursuitRetries = 0;
                 pursuitProgress = transform.position;
                 pursuitStallTime = 0;
+                PlayAnimationState("Phase 4 Run");
                 OnMovementStarted();
             }
             else
             {
-                Go(phaseStops[phase].position);
+                if (PlanMovement(phaseStops[phase].position))
+                {
+                    PlayAnimationState($"Walk to Phase {phase}");
+                    OnMovementStarted();
+                }
             }
-            ShiftLog.Info(this, showDebug, nameof(Tick), $"Phase {phase}");
+            SideLog.Info(this, showDebug, nameof(Tick), $"Phase {phase}");
         }
 
         void RecoverPursuit()
@@ -104,6 +137,7 @@ namespace MaleSide
             // Keep the current position; retry later without killing the player or warping through walls.
             StopMovement();
             phase = 3;
+            PlayAnimationState("Idle Phase 3");
             NextCheck = Mathf.Max(1, firstDelay);
         }
     }

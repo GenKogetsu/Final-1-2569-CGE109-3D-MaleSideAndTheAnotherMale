@@ -6,9 +6,23 @@ namespace MaleSide
 {
     public abstract class Threat : MonoBehaviour
     {
-        [SerializeField] protected ShiftDirector shift;
+        [UnityEngine.Serialization.FormerlySerializedAs("shift"), SerializeField] protected SideDirector sideDirector;
         [SerializeField] protected AudioManager audioManager;
         [SerializeField] Animator animator;
+        [System.Serializable]
+        sealed class JumpscareAnimation
+        {
+            [Tooltip("Animator state path, e.g. Base Layer.Jumpscare")]
+            public string state;
+            [Min(.05f)] public float triggerDistance = 1.5f;
+            [Min(.1f)] public float duration = 2;
+        }
+
+        [Header("Jumpscare")]
+        [SerializeField] JumpscareAnimation[] jumpscareAnimations;
+        JumpscareAnimation selectedJumpscare;
+        bool approachingPlayer;
+        int movementStateHash;
         [SerializeField, Min(.1f)] protected float baseInterval = 7;
         [SerializeField, Min(.1f)] protected float baseSpeed = 1.4f;
         [SerializeField, Range(0, 1)] float moveThreshold = .28f;
@@ -22,6 +36,30 @@ namespace MaleSide
         static readonly int Motion = Animator.StringToHash("Motion");
         public abstract void ResetThreat();
         public abstract void Tick(float delta);
+        protected bool ApproachingPlayer => approachingPlayer;
+        public bool JumpscareFinished
+        {
+            get
+            {
+                if (!animator || selectedJumpscare == null) return true;
+                var state = animator.GetCurrentAnimatorStateInfo(0);
+                return state.fullPathHash == Animator.StringToHash(selectedJumpscare.state) && state.normalizedTime >= 1f;
+            }
+        }
+        public Vector3 JumpscareFocus
+        {
+            get
+            {
+                var head = animator && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
+                return head ? head.position : transform.position + Vector3.up * 1.4f;
+            }
+        }
+        protected void PlayAnimationState(string state)
+        {
+            if (!animator) return;
+            int hash = Animator.StringToHash("Base Layer." + state);
+            if (animator.HasState(0, hash)) animator.Play(hash, 0, 0);
+        }
         protected bool Moving => Navigation ? Navigation.Moving : path.Count > 0;
         protected bool MovementFailed => Navigation && Navigation.PathFailed;
         protected virtual void OnMovementStarted() { }
@@ -38,7 +76,7 @@ namespace MaleSide
         public void Simulate(float delta)
         {
             if (!commanded) { Tick(delta); return; }
-            // Hold at the commanded position until the next reset/shift restart.
+            // Hold at the commanded position until the next reset/side restart.
             Advance(delta);
         }
 
@@ -46,11 +84,11 @@ namespace MaleSide
         {
             NextCheck -= delta;
             if (NextCheck > 0) return false;
-            effectiveInterval = shift.Tuning.Interval(baseInterval, shift.Hour, shift.Side);
+            effectiveInterval = sideDirector.Tuning.Interval(baseInterval, sideDirector.Hour, sideDirector.Side);
             NextCheck = effectiveInterval;
             lastRoll = Random.value;
-            var pass = lastRoll > shift.Tuning.MovementThreshold(moveThreshold, shift.Hour, shift.Side);
-            ShiftLog.Info(this, showDebug, nameof(ShouldAct), $"{lastRoll:F2} / {pass} / {effectiveInterval:F1}s");
+            var pass = lastRoll > sideDirector.Tuning.MovementThreshold(moveThreshold, sideDirector.Hour, sideDirector.Side);
+            SideLog.Info(this, showDebug, nameof(ShouldAct), $"{lastRoll:F2} / {pass} / {effectiveInterval:F1}s");
             return pass;
         }
 
@@ -64,9 +102,50 @@ namespace MaleSide
         {
             path.Clear();
             commanded = false;
+            approachingPlayer = false;
+            selectedJumpscare = null;
+            if (animator && movementStateHash != 0)
+            {
+                animator.Play(movementStateHash, 0, 0);
+                movementStateHash = 0;
+            }
             if (Navigation) Navigation.ResetPosition(position);
             else transform.position = position;
             if (animator) animator.SetFloat(Motion, 0);
+        }
+
+        // Called only after the enemy has reached the room.
+        protected void AttackPlayer(float delta, string reason)
+        {
+            if (!approachingPlayer)
+            {
+                var valid = new List<JumpscareAnimation>();
+                if (animator && jumpscareAnimations != null)
+                    foreach (var entry in jumpscareAnimations)
+                        if (entry != null && !string.IsNullOrWhiteSpace(entry.state) &&
+                            animator.HasState(0, Animator.StringToHash(entry.state)))
+                            valid.Add(entry);
+
+                if (valid.Count == 0) { sideDirector.Lose(this, reason); return; }
+                selectedJumpscare = valid[Random.Range(0, valid.Count)];
+                approachingPlayer = true;
+            }
+
+            var player = sideDirector.PlayerPosition;
+            var floorTarget = new Vector3(player.x, transform.position.y, player.z);
+            if (Vector3.Distance(transform.position, floorTarget) <= selectedJumpscare.triggerDistance ||
+                (!Moving && !PlanMovement(floorTarget)))
+            {
+                StopMovement();
+                var direction = floorTarget - transform.position;
+                if (direction.sqrMagnitude > .001f) transform.rotation = Quaternion.LookRotation(direction);
+                movementStateHash = animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
+                animator.Play(Animator.StringToHash(selectedJumpscare.state), 0, 0);
+                sideDirector.BeginJumpscare(this, selectedJumpscare.duration, reason);
+                return;
+            }
+
+            Advance(delta);
         }
 
         protected void StopMovement()
@@ -107,7 +186,7 @@ namespace MaleSide
 
         protected bool Advance(float delta, float motion = .5f, float speedMultiplier = 1)
         {
-            effectiveSpeed = shift.Tuning.Speed(baseSpeed, shift.Hour, shift.Side) * speedMultiplier;
+            effectiveSpeed = sideDirector.Tuning.Speed(baseSpeed, sideDirector.Hour, sideDirector.Side) * speedMultiplier;
             if (Navigation)
             {
                 bool arrived = Navigation.Advance(effectiveSpeed);

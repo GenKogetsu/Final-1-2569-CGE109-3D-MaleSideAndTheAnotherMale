@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace MaleSide
 {
-    [CreateAssetMenu(menuName = "Male Side/Shift Tuning")]
-    public sealed class ShiftTuning : ScriptableObject
+    [CreateAssetMenu(menuName = "Male Side/Side Tuning")]
+    public sealed class SideTuning : ScriptableObject
     {
         public const int StartHour = 9, EndHour = 16, FinalSide = 7;
         [Min(1)] public float secondsPerHour = 60;
