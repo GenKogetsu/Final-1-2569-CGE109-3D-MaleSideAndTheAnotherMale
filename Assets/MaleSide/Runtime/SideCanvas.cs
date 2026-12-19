@@ -123,7 +123,7 @@ namespace MaleSide
         {
             var status = sideDirector.Status;
             var working = sideDirector.Working;
-            bool viewing = working && office.PhoneOpen;
+            bool viewing = working && office.PhoneOpen && sideDirector.Battery > 0;
             Set(pause, status == SideStatus.Paused);
             Set(pursuit, status == SideStatus.Pursuit);
             UpdateOutcome(status);
@@ -158,7 +158,9 @@ namespace MaleSide
 
             clock.text = sideDirector.Clock;
             if (sideLabel) sideLabel.text = string.Format(sideFormat, sideDirector.Side);
-            battery.text = sideDirector.BlackoutActive ? "RESET POWER  /  CAM 07" : batteryText;
+            battery.text = sideDirector.BlackoutActive
+                ? $"{sideDirector.BatteryPercent}%   RESET POWER / CAM 07"
+                : $"{batteryText}  {sideDirector.BatteryPercent}%";
             if (!viewing) return;
 
             var current = cameras[cameraIndex];
@@ -183,8 +185,8 @@ namespace MaleSide
             if (holdingReset) blackout.HoldReset(Time.deltaTime);
             resetGauge.fillAmount = blackout.Progress;
             resetLabel.text = blackout.ActiveOutage
-                ? $"HOLD TO RESET POWER   {Mathf.FloorToInt(blackout.Progress * 100)}%"
-                : "POWER RESTORED   100%";
+                ? $"Reset light   {Mathf.FloorToInt(blackout.Progress * 100)}%"
+                : "Reset light   100%";
         }
 
         void UpdateCctv(bool viewing)

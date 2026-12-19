@@ -69,7 +69,7 @@ namespace MaleSide
             {
                 if (ApproachingPlayer || Advance(delta, 1, 2.65f))
                 {
-                    AttackPlayer(delta, $"The {LocationName} intruder reached you.");
+                    AttackPlayer(delta, $"{DisplayName} reached you from {LocationName}.");
                     return;
                 }
                 if ((transform.position - pursuitProgress).sqrMagnitude >= .01f)

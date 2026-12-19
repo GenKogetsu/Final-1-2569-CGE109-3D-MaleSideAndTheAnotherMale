@@ -16,9 +16,17 @@ namespace MaleSide
         [SerializeField] bool showDebug;
         [ShowNonSerializedField] bool phoneOpen, hidden, flashlightOn;
         float yaw, pitch;
+        Camera jumpscareCamera;
+        float originalFov, originalNearClip;
+        Quaternion jumpscareAim;
+        float shakeTime;
         int suppressTorchFrame = -1;
 
         public Vector3 PlayerPosition => eye.position;
+#if UNITY_EDITOR
+        internal Vector3 DebugAttackPosition => eye.position +
+            Vector3.ProjectOnPlane(eye.forward, Vector3.up).normalized * 1.1f - Vector3.up * 1.46f;
+#endif
         public bool PhoneOpen => phoneOpen;
         public bool Hidden => hidden;
         public bool FlashlightOn => flashlightOn;
@@ -34,6 +42,7 @@ namespace MaleSide
 
         void OnDisable()
         {
+            RestoreLens();
             look.action.Disable();
             phone.action.Disable();
             hide.action.Disable();
@@ -41,6 +50,54 @@ namespace MaleSide
             pause.action.Disable();
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+        }
+
+        void LateUpdate()
+        {
+            var threat = sideDirector.JumpscareThreat;
+            if (!threat)
+            {
+                RestoreLens();
+                return;
+            }
+
+            // Follow the animated head after the Animator has evaluated this frame.
+            var direction = threat.JumpscareFocus - eye.position;
+            float distance = direction.magnitude;
+            if (distance < .03f) return;
+            if (!jumpscareCamera)
+            {
+                jumpscareAim = eye.rotation;
+                shakeTime = 0;
+                if (!eye.TryGetComponent(out jumpscareCamera)) return;
+                originalFov = jumpscareCamera.fieldOfView;
+                originalNearClip = jumpscareCamera.nearClipPlane;
+                jumpscareCamera.nearClipPlane = Mathf.Min(originalNearClip, .03f);
+            }
+
+            jumpscareAim = Quaternion.Slerp(jumpscareAim, Quaternion.LookRotation(direction),
+                1 - Mathf.Exp(-24 * Time.deltaTime));
+            shakeTime += Time.deltaTime;
+            float strength = .24f + .32f * Mathf.Exp(-5 * shakeTime);
+            eye.rotation = jumpscareAim * Quaternion.Euler(
+                strength * Mathf.Sin(57 * shakeTime),
+                strength * Mathf.Sin(43 * shakeTime),
+                strength * .5f * Mathf.Sin(35 * shakeTime));
+
+            const float frameHeight = .48f;
+            float fov = 2 * Mathf.Atan(frameHeight / (2 * distance)) * Mathf.Rad2Deg;
+            float target = Mathf.Min(originalFov, Mathf.Clamp(fov, 14f, 55f));
+            jumpscareCamera.fieldOfView = Mathf.Lerp(jumpscareCamera.fieldOfView, target,
+                1 - Mathf.Exp(-12 * Time.deltaTime));
+        }
+
+        void RestoreLens()
+        {
+            if (!jumpscareCamera) return;
+            eye.rotation = jumpscareAim;
+            jumpscareCamera.fieldOfView = originalFov;
+            jumpscareCamera.nearClipPlane = originalNearClip;
+            jumpscareCamera = null;
         }
 
         void Update()
@@ -52,13 +109,7 @@ namespace MaleSide
                 if (debugWindow.IsOpen) return;
             }
 #endif
-            if (sideDirector.JumpscareThreat)
-            {
-                var direction = sideDirector.JumpscareThreat.JumpscareFocus - eye.position;
-                if (direction.sqrMagnitude > .001f)
-                    eye.rotation = Quaternion.Slerp(eye.rotation, Quaternion.LookRotation(direction), 1 - Mathf.Exp(-14 * Time.deltaTime));
-                return;
-            }
+            if (sideDirector.JumpscareThreat) return;
             if (pause.action.WasPressedThisFrame())
             {
                 if (audioSettings && audioSettings.IsOpen) audioSettings.Close();
@@ -75,12 +126,7 @@ namespace MaleSide
             }
             if (phone.action.WasPressedThisFrame()) TogglePhone();
             if (Time.frameCount != suppressTorchFrame && torch.action.WasPressedThisFrame() &&
-                !phoneOpen && !hidden && sideDirector.Battery > 0)
-            {
-                flashlightOn = !flashlightOn;
-                flashlight.enabled = flashlightOn;
-                sideDirector.Audio.PlayFlashlight(flashlightOn);
-            }
+                !phoneOpen && !hidden) ToggleFlashlight();
 
             if (!phoneOpen)
             {
@@ -93,9 +139,24 @@ namespace MaleSide
             eye.rotation = anchor.rotation * Quaternion.Euler(pitch, yaw, 0);
         }
 
+        bool HasPower()
+        {
+            if (sideDirector.Battery > 0) return true;
+            sideDirector.Audio.PlayOffline();
+            return false;
+        }
+
+        void ToggleFlashlight()
+        {
+            if (!HasPower()) return;
+            flashlightOn = !flashlightOn;
+            flashlight.enabled = flashlightOn;
+            sideDirector.Audio.PlayFlashlight(flashlightOn);
+        }
+
         public void TogglePhone()
         {
-            if (!sideDirector.Working || hidden || sideDirector.Battery <= 0) return;
+            if (!sideDirector.Working || hidden || !HasPower()) return;
             phoneOpen = !phoneOpen;
             flashlightOn = flashlight.enabled = false;
             sideDirector.Audio.SetPhoneOpen(phoneOpen);
@@ -111,6 +172,7 @@ namespace MaleSide
 
         public void ResetOffice()
         {
+            RestoreLens();
             hidden = false;
             yaw = pitch = 0;
             eye.SetPositionAndRotation(seated.position, seated.rotation);

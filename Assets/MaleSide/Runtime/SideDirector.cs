@@ -43,6 +43,7 @@ namespace MaleSide
         public int HighestUnlocked => Mathf.Clamp(PlayerPrefs.GetInt(SaveKey, 1), 1, SideTuning.FinalSide);
         public int Side { get; private set; } = 1;
         public float Battery { get; private set; } = 100;
+        public int BatteryPercent => Mathf.CeilToInt(Battery);
         public string LossReason { get; private set; }
         public int Minute => Mathf.Min(960, 540 + Mathf.FloorToInt(elapsed * 60 / tuning.secondsPerHour));
         public int Hour => Mathf.Min(15, Minute / 60);
@@ -86,6 +87,30 @@ namespace MaleSide
             }
             machine.Update();
         }
+
+#if UNITY_EDITOR
+        float speedBeforeJumpscare;
+        internal System.Collections.Generic.IReadOnlyList<Threat> DebugThreats => threats;
+
+        internal void DebugStartSide(int side)
+        {
+            if (side < 1 || side > SideTuning.FinalSide) return;
+            if (side > HighestUnlocked)
+            {
+                PlayerPrefs.SetInt(SaveKey, side);
+                PlayerPrefs.Save();
+            }
+            if (status is SideStatus.Pursuit or SideStatus.Jumpscare) SetStatus(SideStatus.Working);
+            Side = side;
+            Restart();
+        }
+
+        internal void DebugAttack(Threat threat)
+        {
+            if (!Working || office.Hidden) DebugStartSide(Side);
+            threat.DebugAttack(office.DebugAttackPosition);
+        }
+#endif
 
         public void StartSide(int side)
         {
@@ -206,6 +231,18 @@ namespace MaleSide
 
         void SetStatus(SideStatus next)
         {
+#if UNITY_EDITOR
+            if (next == SideStatus.Jumpscare && Time.timeScale > 1)
+            {
+                speedBeforeJumpscare = Time.timeScale;
+                Time.timeScale = 1;
+            }
+            else if (status == SideStatus.Jumpscare && speedBeforeJumpscare > 1)
+            {
+                if (Time.timeScale == 1) Time.timeScale = speedBeforeJumpscare;
+                speedBeforeJumpscare = 0;
+            }
+#endif
             status = next;
             if (blackout && next is SideStatus.Briefing or SideStatus.Survived or SideStatus.Lost)
                 blackout.Restore();

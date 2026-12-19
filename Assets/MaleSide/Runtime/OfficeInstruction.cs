@@ -7,12 +7,14 @@ namespace MaleSide
         [SerializeField] SideDirector sideDirector;
         [SerializeField] OfficeControls office;
         [SerializeField] Transform playerView;
-        [SerializeField] GameObject phoneHint, hideHint, riseHint;
+        [SerializeField] GameObject phoneHint, hideHint, riseHint, flashlightHint;
 
         void LateUpdate()
         {
             bool visible = sideDirector.Working && !office.PhoneOpen && !office.Hidden;
-            phoneHint.SetActive(visible && sideDirector.Battery > 0);
+            bool powered = visible && sideDirector.Battery > 0;
+            phoneHint.SetActive(powered);
+            if (flashlightHint) flashlightHint.SetActive(powered);
             hideHint.SetActive(visible);
             if (riseHint)
             {
@@ -22,6 +24,7 @@ namespace MaleSide
             }
             if (!visible) return;
             FacePlayer(phoneHint.transform);
+            if (flashlightHint && powered) FacePlayer(flashlightHint.transform);
             FacePlayer(hideHint.transform);
         }
 

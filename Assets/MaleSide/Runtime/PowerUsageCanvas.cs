@@ -24,7 +24,7 @@ namespace MaleSide
             float baseline = sideDirector.Tuning.standbyDrain;
             float usage = baseline > 0 ? sideDirector.PowerUsageMultiplier : sideDirector.PowerDrainPerSecond / .1f;
             string rate = baseline > 0 ? $"x{usage:0.0}" : $"{sideDirector.PowerDrainPerSecond:0.##}%/s";
-            int battery = Mathf.CeilToInt(sideDirector.Battery);
+            int battery = sideDirector.BatteryPercent;
             int segments = Mathf.Clamp(Mathf.CeilToInt(1 + Mathf.Max(sideDirector.Tuning.cctvExtraDrain,
                 sideDirector.Tuning.flashlightExtraDrain) / Mathf.Max(.0001f, baseline > 0 ? baseline : .1f)), 1, 8);
             if (lastUsage == rate && lastBattery == battery && lastSegments == segments) return;
@@ -36,7 +36,7 @@ namespace MaleSide
                 squares.Append(i < filled ? $"<color=#{ColorUtility.ToHtmlStringRGB(filledColor)}>■</color>" : $"<color=#{ColorUtility.ToHtmlStringRGB(emptyColor)}>□</color>");
             squares.Append("</mspace>");
             officeUsage.text = string.Format(officeFormat, squares);
-            phoneUsage.text = string.Format(phoneFormat, squares);
+            phoneUsage.text = string.Format(phoneFormat, $"{battery}%   {squares}");
         }
     }
 }

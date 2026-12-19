@@ -7,7 +7,6 @@ namespace MaleSide
     {
         enum Step { Waiting, Traveling, CheckingDoor, Entering, Retreating }
 
-        [SerializeField] string intruderName = "An intruder";
         [SerializeField] RouteNode origin;
         [SerializeField] Transform officeEntry;
         [SerializeField] OfficeControls office;
@@ -77,7 +76,7 @@ namespace MaleSide
                     }
                     break;
                 case Step.Entering:
-                    if (ApproachingPlayer || Advance(delta)) AttackPlayer(delta, $"{intruderName} reached the office.");
+                    if (ApproachingPlayer || Advance(delta)) AttackPlayer(delta, $"{DisplayName} reached the office.");
                     break;
                 case Step.Retreating:
                     if (!Advance(delta)) break;

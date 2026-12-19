@@ -29,6 +29,8 @@ namespace MaleSide
             restRotation = feed.transform.rotation;
             restFeedPosition = feed.transform.localPosition;
             restModelRotation = transform.rotation;
+            time = Random.Range(0f, sweepSeconds);
+            Tick(0f);
         }
 
         public void Tick(float delta)

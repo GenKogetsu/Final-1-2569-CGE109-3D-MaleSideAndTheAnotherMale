@@ -63,7 +63,7 @@ namespace MaleSide
                 case Step.Entering:
                     if (!ApproachingPlayer && MovementFailed) { ResetThreat(); break; }
                     if (ApproachingPlayer || Advance(delta, .5f))
-                        AttackPlayer(delta, route == 0 ? "The crawler entered through the front duct." : "The crawler entered through the recording room side duct.");
+                        AttackPlayer(delta, route == 0 ? $"{DisplayName} entered through the front duct." : $"{DisplayName} entered through the recording room side duct.");
                     break;
             }
         }

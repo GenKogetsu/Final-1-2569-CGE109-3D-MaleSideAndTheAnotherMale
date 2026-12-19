@@ -36,6 +36,7 @@ namespace MaleSide
         GhostNavigation Navigation => navigation ? navigation : navigation = GetComponent<GhostNavigation>();
         static readonly int Motion = Animator.StringToHash("Motion");
         public abstract void ResetThreat();
+        public string DisplayName => name.Split('·')[^1].Split(" - ")[0].Trim().Replace('_', ' ');
         public abstract void Tick(float delta);
         protected bool ApproachingPlayer => approachingPlayer;
         public bool JumpscareFinished
@@ -100,8 +101,28 @@ namespace MaleSide
             if (Navigation) Navigation.SetPaused(paused);
         }
 
+#if UNITY_EDITOR
+        UnityEngine.AI.NavMeshAgent debugAgent;
+        internal void DebugAttack(Vector3 position)
+        {
+            StopMovement();
+            approachingPlayer = false;
+            // The player's desk is outside the walkable area.
+            if (TryGetComponent(out debugAgent)) debugAgent.updatePosition = false;
+            transform.position = position;
+            AttackPlayer(0, DisplayName);
+        }
+#endif
+
         protected void ResetPosition(Vector3 position)
         {
+#if UNITY_EDITOR
+            if (debugAgent)
+            {
+                debugAgent.updatePosition = true;
+                debugAgent = null;
+            }
+#endif
             path.Clear();
             commanded = false;
             approachingPlayer = false;
