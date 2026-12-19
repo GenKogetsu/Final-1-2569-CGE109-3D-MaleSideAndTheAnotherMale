@@ -42,7 +42,7 @@ namespace MaleSide.Editor
             scaler.referenceResolution = new Vector2(1600, 900);
             scaler.matchWidthOrHeight = .25f;
             canvas.gameObject.AddComponent<GraphicRaycaster>();
-            var ui = canvas.gameObject.AddComponent<ShiftCanvas>();
+            var ui = canvas.gameObject.AddComponent<SideCanvas>();
             var root = canvas.GetComponent<RectTransform>();
             var audioSettings = canvas.gameObject.AddComponent<AudioSettingsCanvas>();
 
@@ -93,17 +93,17 @@ namespace MaleSide.Editor
             var pause = Overlay(root, "Pause Menu", .77f);
             var paused = Center(pause, "Pause Panel", 504, 391);
             Label(paused, "Title", "Paused", 27, 20, 450, 63, 49);
-            Persistent(Command(paused, "Resume shift", 27, 104, 450, 55), shift.TogglePause);
-            Persistent(Command(paused, "Restart shift", 27, 171, 450, 55), shift.Restart);
+            Persistent(Command(paused, "Resume side", 27, 104, 450, 55), sideDirector.TogglePause);
+            Persistent(Command(paused, "Restart side", 27, 171, 450, 55), sideDirector.Restart);
             Persistent(Command(paused, "Audio settings", 27, 238, 450, 55), audioSettings.Open);
-            Persistent(Command(paused, "Main menu", 27, 305, 450, 55), shift.MainMenu);
+            Persistent(Command(paused, "Main menu", 27, 305, 450, 55), sideDirector.MainMenu);
 
-            var outcome = Overlay(root, "Shift Result", .80f);
+            var outcome = Overlay(root, "Side Result", .80f);
             var end = Center(outcome, "Result Panel", 615, 309);
-            var result = Label(end, "Title", "Shift complete", 28, 25, 560, 67, 47);
+            var result = Label(end, "Title", "Side complete", 28, 25, 560, 67, 47);
             var reason = Label(end, "Result Detail", "Side 2 is unlocked.", 29, 104, 555, 50, 24, Muted);
-            Persistent(Command(end, "Play again", 28, 190, 268, 58), shift.Restart);
-            Persistent(Command(end, "Main menu", 314, 190, 273, 58), shift.MainMenu);
+            Persistent(Command(end, "Play again", 28, 190, 268, 58), sideDirector.Restart);
+            Persistent(Command(end, "Main menu", 314, 190, 273, 58), sideDirector.MainMenu);
 
             var pursuit = Fill(root, "Pursuit Alert");
             var alert = Plate(pursuit, "Alert", 0, -33, 468, 60, ShellColor, new Vector2(.5f, 1), new Vector2(.5f, 1));
@@ -112,7 +112,7 @@ namespace MaleSide.Editor
             BuildAudioSettings(root, audioSettings);
             Write(office, ("audioSettings", audioSettings));
 
-            Write(ui, ("shift", shift), ("office", office), ("vents", locks), ("phaseEnemy", enemy), ("cameras", cams),
+            Write(ui, ("sideDirector", sideDirector), ("office", office), ("vents", locks), ("phaseEnemy", enemy), ("cameras", cams),
                 ("hud", hud.gameObject), ("phone", phone.gameObject),
                 ("pause", pause.gameObject), ("outcome", outcome.gameObject), ("pursuit", pursuit.gameObject),
                 ("shockPanel", shockBox.gameObject), ("clock", clock), ("battery", battery), ("officeHint", officeHint),

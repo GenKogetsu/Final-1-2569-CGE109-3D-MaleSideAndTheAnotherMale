@@ -19,7 +19,7 @@ namespace MaleSide.Editor
         const string ScenePath = Root + "/Scenes/Male Side - Prototype.unity";
         static Material floor, wall, wood, metal, ink, teal, amber;
         static Transform level, routes;
-        static ShiftDirector shift;
+        static SideDirector sideDirector;
         static OfficeControls office;
         static AudioManager audioManager;
         static AudioMixerGroup effects, music;
@@ -52,15 +52,15 @@ namespace MaleSide.Editor
             routes = Group("Enemy Navigation").transform;
             BuildFloors();
 
-            var systems = Group("Shift Systems").transform;
-            shift = Group("Shift Director", systems).AddComponent<ShiftDirector>();
-            var tuning = Asset<ShiftTuning>(Root + "/Art/Shift Tuning.asset");
+            var systems = Group("Side Systems").transform;
+            sideDirector = Group("Side Director", systems).AddComponent<SideDirector>();
+            var tuning = Asset<SideTuning>(Root + "/Art/Side Tuning.asset");
             audioManager = Group("AudioManager", systems).AddComponent<AudioManager>();
             SetupMixer();
             BuildSoundscape();
             office = BuildOfficeControls(systems);
             locks = Group("Vent Locks", systems).AddComponent<VentLocks>();
-            Write(locks, ("shift", shift), ("office", office), ("audioManager", audioManager),
+            Write(locks, ("sideDirector", sideDirector), ("office", office), ("audioManager", audioManager),
                 ("lockDuration", 2f),
                 ("latch", Sound("Duct latch", level, P(10.8f, 5, -4), "Duct Latch.wav", .70f)));
 
@@ -72,7 +72,7 @@ namespace MaleSide.Editor
             }
             var cameras = BuildCameras(texture);
             var threats = BuildEnemies();
-            Write(shift, ("tuning", tuning), ("office", office), ("vents", locks), ("threats", threats),
+            Write(sideDirector, ("tuning", tuning), ("office", office), ("vents", locks), ("threats", threats),
                 ("audioManager", audioManager));
             BuildCanvas(cameras, texture, (PhaseThreat)threats[3]);
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Could not save prototype scene.");
@@ -104,7 +104,7 @@ namespace MaleSide.Editor
             torch.enabled = false;
             var control = rig.gameObject.AddComponent<OfficeControls>();
             var bindings = CreateBindings();
-            Write(control, ("shift", shift), ("eye", camera.transform), ("seated", seated), ("underDesk", hidden),
+            Write(control, ("sideDirector", sideDirector), ("eye", camera.transform), ("seated", seated), ("underDesk", hidden),
                 ("flashlight", torch), ("look", bindings[0]), ("phone", bindings[1]), ("hide", bindings[2]),
                 ("torch", bindings[3]), ("pause", bindings[4]));
             return control;
@@ -185,7 +185,7 @@ namespace MaleSide.Editor
         static void SetupMixer()
         {
             const string source = "Assets/Resources/KogetsuLibrary-main/Runtime/Systems/Audio/BasicAudioMixer.mixer";
-            const string destination = Root + "/Audio/Shift Mixer.mixer";
+            const string destination = Root + "/Audio/Side Mixer.mixer";
             if (!File.Exists(destination)) AssetDatabase.CopyAsset(source, destination);
             var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(destination);
             effects = mixer.FindMatchingGroups("SFX").First(group => group.name == "SFX");
@@ -201,7 +201,7 @@ namespace MaleSide.Editor
             var sting = Sound("Game Over Sting", ambience, origin, "Loss Sting.wav", .68f, spatialBlend: 0);
             Write(audioManager, ("bgmGroup", music), ("sfxGroup", effects), ("menuMusic", menu),
                 ("officeAmbience", officeLoop), ("lossSting", sting), ("menuConfirm", Clip("Menu Confirm.wav")),
-                ("shiftComplete", Clip("Shift Complete.wav")), ("phoneRaise", Clip("Phone Raise.wav")),
+                ("sideComplete", Clip("Side Complete.wav")), ("phoneRaise", Clip("Phone Raise.wav")),
                 ("phoneLower", Clip("Phone Lower.wav")), ("cameraSwitch", Clip("Camera Switch.wav")),
                 ("cctvFeed", Clip("CCTV Feed.wav")), ("flashlightOn", Clip("Flashlight On.wav")),
                 ("flashlightOff", Clip("Flashlight Off.wav")), ("hideUnderDesk", Clip("Hide Under Desk.wav")),
@@ -211,7 +211,7 @@ namespace MaleSide.Editor
 
         static AudioClip Clip(string name)
         {
-            string path = Root + "/Audio/Day Shift/" + name;
+            string path = Root + "/Audio/Day Side/" + name;
             var audioClip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
             if (!audioClip) throw new FileNotFoundException("Missing authored audio clip", path);
             return audioClip;

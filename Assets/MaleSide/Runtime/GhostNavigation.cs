@@ -8,19 +8,28 @@ namespace MaleSide
     public sealed class GhostNavigation : MonoBehaviour
     {
         [SerializeField, Min(.05f)] float sampleDistance = .6f;
+        [SerializeField] bool traverseDuctLinks;
         readonly Queue<NavMeshPath> legs = new();
+        readonly Queue<Vector3> ductPoints = new();
         NavMeshAgent agent;
         Vector3 legTarget;
         bool traveling, paused;
+        bool traversingDuct, previousUpdatePosition;
         public bool Moving => traveling;
         public bool PathFailed { get; private set; }
         NavMeshAgent Agent => agent ? agent : agent = GetComponent<NavMeshAgent>();
         NavMeshQueryFilter Filter => new() { agentTypeID = Agent.agentTypeID, areaMask = Agent.areaMask };
 
+        void Awake()
+        {
+            if (traverseDuctLinks) Agent.autoTraverseOffMeshLink = false;
+        }
+
         public bool TryMoveTo(Vector3 position) => SetRoute(position, null);
 
         public void Stop()
         {
+            FinishDuctTraversal();
             legs.Clear();
             traveling = false;
             if (Agent.isOnNavMesh) { Agent.ResetPath(); Agent.isStopped = true; }
@@ -28,6 +37,7 @@ namespace MaleSide
 
         public bool SetRoute(Vector3 destination, Transform[] corners, bool reverse = false)
         {
+            FinishDuctTraversal();
             var planned = new Queue<NavMeshPath>();
             var points = new List<Vector3>();
             if (corners != null)
@@ -72,6 +82,7 @@ namespace MaleSide
 
         bool Fail()
         {
+            FinishDuctTraversal();
             PathFailed = true;
             traveling = false;
             legs.Clear();
@@ -86,7 +97,12 @@ namespace MaleSide
             if (!Agent.isOnNavMesh) { Fail(); return false; }
             Agent.speed = speed;
             Agent.isStopped = paused;
-            if (paused || Agent.pathPending || Agent.isOnOffMeshLink) return false;
+            if (paused || Agent.pathPending) return false;
+            if (Agent.isOnOffMeshLink)
+            {
+                if (traverseDuctLinks) AdvanceDuct(speed);
+                return false;
+            }
             if (Agent.pathStatus != NavMeshPathStatus.PathComplete) { Fail(); return false; }
             float tolerance = Agent.stoppingDistance + .04f;
             // Some engine versions discard the completed path before remainingDistance is refreshed.
@@ -108,11 +124,53 @@ namespace MaleSide
 
         public bool ResetPosition(Vector3 position)
         {
+            FinishDuctTraversal();
             legs.Clear(); traveling = false; PathFailed = false;
             if (!NavMesh.SamplePosition(position, out var hit, sampleDistance, Filter)) return Fail();
             if (!Agent.Warp(hit.position)) return Fail();
             Agent.ResetPath(); Agent.isStopped = true;
             return true;
+        }
+
+        void AdvanceDuct(float speed)
+        {
+            if (!traversingDuct)
+            {
+                var link = Agent.currentOffMeshLinkData;
+                var start = link.startPos + Vector3.up * Agent.baseOffset;
+                var end = link.endPos + Vector3.up * Agent.baseOffset;
+                previousUpdatePosition = Agent.updatePosition;
+                Agent.updatePosition = false;
+                traversingDuct = true;
+                // Crawl above the ceiling first, then descend vertically at the outlet.
+                // On retreat, climb the same shaft before returning along the upper duct.
+                if (end.y < start.y)
+                    ductPoints.Enqueue(new Vector3(end.x, start.y, end.z));
+                else
+                    ductPoints.Enqueue(new Vector3(start.x, end.y, start.z));
+                ductPoints.Enqueue(end);
+            }
+
+            var target = ductPoints.Peek();
+            var displacement = target - transform.position;
+            var horizontal = Vector3.ProjectOnPlane(displacement, Vector3.up);
+            if (horizontal.sqrMagnitude > .001f)
+                transform.rotation = Quaternion.LookRotation(horizontal);
+            float travelSpeed = displacement.y < -.01f && horizontal.sqrMagnitude < .01f
+                ? Mathf.Max(speed, 4) : speed;
+            transform.position = Vector3.MoveTowards(transform.position, target, travelSpeed * Time.deltaTime);
+            if (Vector3.Distance(transform.position, target) > .01f) return;
+            ductPoints.Dequeue();
+            if (ductPoints.Count == 0) FinishDuctTraversal();
+        }
+
+        void FinishDuctTraversal()
+        {
+            if (!traversingDuct) return;
+            if (Agent.isOnOffMeshLink) Agent.CompleteOffMeshLink();
+            Agent.updatePosition = previousUpdatePosition;
+            ductPoints.Clear();
+            traversingDuct = false;
         }
     }
 }

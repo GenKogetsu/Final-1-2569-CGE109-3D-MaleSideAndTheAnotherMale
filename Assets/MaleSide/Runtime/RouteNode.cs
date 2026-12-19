@@ -50,7 +50,7 @@ namespace MaleSide
                 roll -= link.weight;
                 if (roll < 0) break;
             }
-            if (last != null) ShiftLog.Info(this, showDebug, nameof(PickLink), last.destination.name);
+            if (last != null) SideLog.Info(this, showDebug, nameof(PickLink), last.destination.name);
             return last;
         }
 

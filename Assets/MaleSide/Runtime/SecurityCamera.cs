@@ -8,29 +8,45 @@ namespace MaleSide
         [SerializeField] int number, floor;
         [SerializeField] string roomName;
         [SerializeField] Camera feed;
+        [SerializeField] Light nightVision;
         [SerializeField, Range(0, 85)] float sweep = 19;
         [SerializeField, Min(1)] float sweepSeconds = 9;
         [SerializeField, Min(1)] float gizmoRange = 8;
         [SerializeField] bool showDebug;
         [ShowNonSerializedField] float sweepAngle;
         float time;
+        Quaternion restRotation, restModelRotation;
 
         public int Number => number;
         public int Floor => floor;
         public string RoomName => string.IsNullOrEmpty(roomName) ? name : roomName;
 
+        void Awake()
+        {
+            // Imported CCTV models may use mirrored scale. Capture the authored world view.
+            restRotation = feed.transform.rotation;
+            restModelRotation = transform.rotation;
+        }
+
         public void Tick(float delta)
         {
             time += delta;
             sweepAngle = Mathf.Sin(time * Mathf.PI * 2 / sweepSeconds) * sweep;
-            feed.transform.rotation = Quaternion.AngleAxis(sweepAngle, Vector3.up) * transform.rotation;
+            var center = transform.rotation * Quaternion.Inverse(restModelRotation) * restRotation;
+            feed.transform.rotation = Quaternion.AngleAxis(sweepAngle, Vector3.up) * center;
         }
 
         public void View(bool enabled)
         {
+            if (!enabled) SetLowLight(false);
             if (feed.enabled == enabled) return;
             feed.enabled = enabled;
-            ShiftLog.Info(this, showDebug, nameof(View), enabled ? "Live" : "Off");
+            SideLog.Info(this, showDebug, nameof(View), enabled ? "Live" : "Off");
+        }
+
+        public void SetLowLight(bool enabled)
+        {
+            if (nightVision) nightVision.enabled = enabled;
         }
 
         void OnDrawGizmos()
@@ -66,7 +82,7 @@ namespace MaleSide
 
             Vector3 SweepPoint(float yaw)
             {
-                var heading = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+                var heading = Vector3.ProjectOnPlane(feed.transform.forward, Vector3.up).normalized;
                 return origin + Quaternion.AngleAxis(yaw, Vector3.up) * heading * gizmoRange;
             }
         }

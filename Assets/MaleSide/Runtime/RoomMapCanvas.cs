@@ -12,7 +12,7 @@ namespace MaleSide
             public Button button;
             public int cameraIndex;
         }
-        [SerializeField] ShiftCanvas cctv;
+        [SerializeField] SideCanvas cctv;
         [SerializeField] GameObject floor9, floor10;
         [SerializeField] Button tab9, tab10;
         [SerializeField] TMP_Text selectedRoom;

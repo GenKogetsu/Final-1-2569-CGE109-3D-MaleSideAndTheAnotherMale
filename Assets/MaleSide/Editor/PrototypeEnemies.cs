@@ -71,7 +71,8 @@ namespace MaleSide.Editor
             var phaseRoute = Group("CAM 09 Presence Route", routes).transform;
             var stages = Marks(phaseRoute, "Phase", P(-.75f, 4, 6.3f), P(.5f, 4, 6.05f),
                 P(1.65f, 4, 5.85f), P(3.55f, 4, 5.55f));
-            var phase = Spawn<PhaseThreat>("04 · The Signal", roster, controller, "zombieC", false, 11.7f, 1.62f);
+            var signalController = AssetDatabase.LoadAssetAtPath<AnimatorController>(Root + "/Art/SignalAnimations/The Signal.controller");
+            var phase = Spawn<PhaseThreat>("04 · The Signal", roster, signalController ? signalController : controller, "zombieC", false, 11.7f, 1.62f);
             phase.transform.position = stages[0].position;
             Write(phase, ("phaseStops", stages), ("target", Mark("Pursuit Target", phaseRoute, P(7, 4, -4.0f))),
                 ("rushCorners", Marks(phaseRoute, "Rush", P(6.95f, 4, 2.6f), P(7, 4, -.55f), P(7, 4, -2))),
@@ -146,7 +147,7 @@ namespace MaleSide.Editor
             foreach (var renderer in avatar.GetComponentsInChildren<SkinnedMeshRenderer>())
                 renderer.sharedMaterials = Enumerable.Repeat(material, renderer.sharedMaterials.Length).ToArray();
             var enemy = root.AddComponent<T>();
-            Write(enemy, ("shift", shift), ("audioManager", audioManager), ("animator", animator),
+            Write(enemy, ("sideDirector", sideDirector), ("audioManager", audioManager), ("animator", animator),
                 ("baseInterval", interval), ("baseSpeed", speed));
             return enemy;
         }

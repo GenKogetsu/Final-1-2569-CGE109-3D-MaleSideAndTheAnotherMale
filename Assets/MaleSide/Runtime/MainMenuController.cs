@@ -14,14 +14,14 @@ namespace MaleSide
         [SerializeField] AudioSettingsCanvas audioSettings;
         [SerializeField] AudioManager audioManager;
         [SerializeField] TMP_Text progress;
-        [SerializeField] string gameplayScene = "RefMap_Gameplay";
+        [SerializeField] string gameplayScene = "GamePlay";
         [Header("UI Text")]
         [SerializeField] string unlockedSideFormat = "SIDE {0:00}\nUNLOCKED";
         [SerializeField] string lockedSideFormat = "SIDE {0:00}\nLOCKED";
         [SerializeField] string progressFormat = "{0} / {1} SIDES UNLOCKED";
         public const string ProgressKey = "MaleSide.HighestUnlockedSide";
         public static int PendingSide { get; private set; }
-        public static int HighestUnlocked => Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey,1),1,ShiftTuning.FinalSide);
+        public static int HighestUnlocked => Mathf.Clamp(PlayerPrefs.GetInt(ProgressKey,1),1,SideTuning.FinalSide);
         void Awake()
         {
             Time.timeScale=1;
@@ -36,7 +36,7 @@ namespace MaleSide
             for(int i=0;i<sideButtons.Length;i++){int side=i+1;sideButtons[i].onClick.AddListener(()=>PlaySide(side));}
             ShowHome();
         }
-        void Start()=>audioManager.ApplyState(ShiftStatus.Briefing);
+        void Start()=>audioManager.ApplyState(SideStatus.Briefing);
         public void NewGame()=>PlaySide(1);
         public void ShowContinue()
         {
@@ -50,7 +50,7 @@ namespace MaleSide
         public void ShowHome()
         {
             home.SetActive(true);nights.SetActive(false);
-            progress.text=string.Format(progressFormat,HighestUnlocked,ShiftTuning.FinalSide);
+            progress.text=string.Format(progressFormat,HighestUnlocked,SideTuning.FinalSide);
         }
         public void PlaySide(int side)
         {
