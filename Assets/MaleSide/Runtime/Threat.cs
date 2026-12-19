@@ -19,6 +19,7 @@ namespace MaleSide
         }
 
         [Header("Jumpscare")]
+        [SerializeField] Transform jumpscareFocus;
         [SerializeField] JumpscareAnimation[] jumpscareAnimations;
         JumpscareAnimation selectedJumpscare;
         bool approachingPlayer;
@@ -50,6 +51,7 @@ namespace MaleSide
         {
             get
             {
+                if (jumpscareFocus) return jumpscareFocus.position;
                 var head = animator && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
                 return head ? head.position : transform.position + Vector3.up * 1.4f;
             }
