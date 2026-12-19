@@ -57,6 +57,7 @@ namespace MaleSide
                 case Step.Traveling:
                     if (!Advance(delta)) break;
                     current = destination;
+                    sideDirector.CheckPowerSabotage(this, current);
                     if (!current.HasOutgoing) NextCheck = 0;
                     step = Step.Waiting;
                     break;

@@ -6,9 +6,11 @@ namespace MaleSide
 {
     public sealed class BlackoutController : MonoBehaviour
     {
-        [Header("Random outage")]
-        [SerializeField, Range(0, 1)] float chancePerSide = .65f;
-        [SerializeField] Vector2 startSeconds = new(35, 110);
+        [Header("CAM 07 breaker")]
+        [SerializeField] FrontThreat saboteur;
+        [SerializeField] RouteNode breaker;
+        [SerializeField, Min(.1f)] float resetSeconds = 4;
+        public float Progress { get; private set; }
         [Header("Scene lighting")]
         [SerializeField] Light[] buildingLights;
         [SerializeField] Light[] flickerLights;
@@ -16,15 +18,14 @@ namespace MaleSide
         [SerializeField] Renderer[] luminousFixtures;
         [SerializeField, Range(0, 1)] float flickerIntensity = .35f;
         [ShowNonSerializedField] bool activeOutage;
-        [ShowNonSerializedField] float untilOutage;
 
         bool[] normalEnabled;
         float[] normalIntensity;
         Color ambientColor;
         AmbientMode ambientMode;
         float ambientIntensity, reflectionIntensity;
-        MaterialPropertyBlock[][] originalFixtureBlocks;
-        static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
+        MaterialPropertyBlock[] originalFixtureBlocks;
+        MaterialPropertyBlock dark;
         Light flickering;
         float nextFlicker, flickerRemaining;
 
@@ -33,39 +34,46 @@ namespace MaleSide
         public void ResetForSide()
         {
             Restore();
-            untilOutage = Random.value < chancePerSide
-                ? Random.Range(Mathf.Min(startSeconds.x, startSeconds.y), Mathf.Max(startSeconds.x, startSeconds.y))
-                : float.PositiveInfinity;
+            Progress = 0;
+        }
+
+        public void CheckSabotage(FrontThreat ghost, RouteNode location)
+        {
+            if (breaker && location == breaker && ghost == saboteur && !activeOutage) StartOutage();
+        }
+
+        public void HoldReset(float delta)
+        {
+            if (!activeOutage) return;
+            Progress = Mathf.Clamp01(Progress + delta / resetSeconds);
+            if (Progress >= 1) Restore();
         }
 
         public void Tick(float delta)
         {
-            if (!activeOutage)
-            {
-                untilOutage -= delta;
-                if (untilOutage <= 0) StartOutage();
-                return;
-            }
+            if (!activeOutage) return;
 
             if (flickering)
             {
                 flickerRemaining -= delta;
                 if (flickerRemaining > 0) return;
                 flickering.enabled = false;
+                SetFixture(System.Array.IndexOf(buildingLights, flickering), false);
                 flickering = null;
-                nextFlicker = Random.Range(2f, 5f);
+                nextFlicker = Random.value < .45f ? Random.Range(.06f, .18f) : Random.Range(.4f, 1.8f);
                 return;
             }
 
             nextFlicker -= delta;
             if (nextFlicker > 0 || flickerLights == null || flickerLights.Length == 0) return;
             flickering = flickerLights[Random.Range(0, flickerLights.Length)];
-            nextFlicker = Random.Range(2f, 5f);
+            nextFlicker = .2f;
             if (!flickering) return;
             int index = System.Array.IndexOf(buildingLights, flickering);
             if (index < 0 || !normalEnabled[index]) { flickering = null; return; }
             flickering.intensity = normalIntensity[index] * flickerIntensity;
             flickering.enabled = true;
+            SetFixture(index, true);
             flickerRemaining = Random.Range(.12f, .32f);
         }
 
@@ -73,7 +81,7 @@ namespace MaleSide
         {
             if (activeOutage) return;
             activeOutage = true;
-            untilOutage = float.PositiveInfinity;
+            Progress = 0;
             ambientColor = RenderSettings.ambientLight;
             ambientMode = RenderSettings.ambientMode;
             ambientIntensity = RenderSettings.ambientIntensity;
@@ -102,25 +110,26 @@ namespace MaleSide
         void DarkenFixtures()
         {
             if (luminousFixtures == null) return;
-            originalFixtureBlocks = new MaterialPropertyBlock[luminousFixtures.Length][];
+            dark ??= new MaterialPropertyBlock();
+            dark.SetColor("_EmissionColor", Color.black);
+            dark.SetColor("_BaseColor", new Color(.025f, .025f, .025f));
+            originalFixtureBlocks = new MaterialPropertyBlock[luminousFixtures.Length];
             for (int i = 0; i < luminousFixtures.Length; i++)
             {
                 var fixture = luminousFixtures[i];
                 if (!fixture) continue;
-                var materials = fixture.sharedMaterials;
-                originalFixtureBlocks[i] = new MaterialPropertyBlock[materials.Length];
-                for (int j = 0; j < materials.Length; j++)
-                {
-                    if (!materials[j] || !materials[j].IsKeywordEnabled("_EMISSION")) continue;
-                    var original = new MaterialPropertyBlock();
-                    fixture.GetPropertyBlock(original, j);
-                    originalFixtureBlocks[i][j] = original;
-                    var dark = new MaterialPropertyBlock();
-                    fixture.GetPropertyBlock(dark, j);
-                    dark.SetColor(EmissionColor, Color.black);
-                    fixture.SetPropertyBlock(dark, j);
-                }
+                var original = new MaterialPropertyBlock();
+                fixture.GetPropertyBlock(original);
+                originalFixtureBlocks[i] = original.isEmpty ? null : original;
+                SetFixture(i, false);
             }
+        }
+
+        void SetFixture(int index, bool lit)
+        {
+            if (originalFixtureBlocks == null || index < 0 || index >= originalFixtureBlocks.Length) return;
+            var fixture = luminousFixtures[index];
+            if (fixture) fixture.SetPropertyBlock(lit ? originalFixtureBlocks[index] : dark);
         }
 
         public void Restore()
@@ -137,13 +146,7 @@ namespace MaleSide
                 if (light) light.enabled = false;
             if (originalFixtureBlocks != null)
                 for (int i = 0; i < originalFixtureBlocks.Length; i++)
-                {
-                    var fixture = luminousFixtures[i];
-                    var blocks = originalFixtureBlocks[i];
-                    if (!fixture || blocks == null) continue;
-                    for (int j = 0; j < blocks.Length; j++)
-                        if (blocks[j] != null) fixture.SetPropertyBlock(blocks[j], j);
-                }
+                    SetFixture(i, true);
             originalFixtureBlocks = null;
             RenderSettings.ambientMode = ambientMode;
             RenderSettings.ambientLight = ambientColor;
@@ -151,7 +154,6 @@ namespace MaleSide
             RenderSettings.reflectionIntensity = reflectionIntensity;
             flickering = null;
             activeOutage = false;
-            untilOutage = float.PositiveInfinity;
         }
 
         void OnDisable() => Restore();

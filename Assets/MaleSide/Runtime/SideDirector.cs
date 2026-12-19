@@ -48,6 +48,10 @@ namespace MaleSide
         public int Hour => Mathf.Min(15, Minute / 60);
         public string Clock => $"{Minute / 60:00}:{Minute % 60:00}";
         public bool BlackoutActive => blackout && blackout.ActiveOutage;
+        public void CheckPowerSabotage(FrontThreat ghost, RouteNode location)
+        {
+            if (Working && blackout) blackout.CheckSabotage(ghost, location);
+        }
         public bool Working => status == SideStatus.Working;
         public bool Simulating => Working || status == SideStatus.Pursuit;
         public float PowerDrainPerSecond

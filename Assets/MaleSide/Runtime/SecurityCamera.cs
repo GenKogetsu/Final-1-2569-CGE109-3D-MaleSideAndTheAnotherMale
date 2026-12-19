@@ -9,6 +9,8 @@ namespace MaleSide
         [SerializeField] string roomName;
         [SerializeField] Camera feed;
         [SerializeField] Light nightVision;
+        [SerializeField] Transform breakerView;
+        Vector3 restFeedPosition;
         [SerializeField, Range(0, 85)] float sweep = 19;
         [SerializeField, Min(1)] float sweepSeconds = 9;
         [SerializeField, Min(1)] float gizmoRange = 8;
@@ -25,6 +27,7 @@ namespace MaleSide
         {
             // Imported CCTV models may use mirrored scale. Capture the authored world view.
             restRotation = feed.transform.rotation;
+            restFeedPosition = feed.transform.localPosition;
             restModelRotation = transform.rotation;
         }
 
@@ -47,6 +50,9 @@ namespace MaleSide
         public void SetLowLight(bool enabled)
         {
             if (nightVision) nightVision.enabled = enabled;
+            if (!breakerView) return;
+            if (enabled) feed.transform.SetPositionAndRotation(breakerView.position, breakerView.rotation);
+            else feed.transform.localPosition = restFeedPosition;
         }
 
         void OnDrawGizmos()

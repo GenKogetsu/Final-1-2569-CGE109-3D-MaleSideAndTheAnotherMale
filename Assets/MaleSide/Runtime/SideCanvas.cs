@@ -2,6 +2,7 @@ using TMPro;
 using Kogetsu.Library.DesignPatternCore;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace MaleSide
 {
@@ -19,6 +20,11 @@ namespace MaleSide
         [SerializeField] bool showDebug;
         [SerializeField] PhonePresentation phonePresentation;
         [Header("Blackout and game over")]
+        [SerializeField] BlackoutController blackout;
+        [SerializeField] Button breakerReset;
+        [SerializeField] TMP_Text resetLabel;
+        [SerializeField] Image resetGauge;
+        bool holdingReset;
         [SerializeField] RawImage liveFeed, deathNoise;
         [SerializeField] Material lowLightMaterial, deathNoiseMaterial, cctvSignalMaterial;
         [SerializeField] CanvasGroup outcomeGroup;
@@ -47,6 +53,23 @@ namespace MaleSide
 
         void Awake()
         {
+            if (breakerReset)
+            {
+                var trigger = breakerReset.gameObject.AddComponent<EventTrigger>();
+                void Bind(EventTriggerType type, bool held)
+                {
+                    var entry = new EventTrigger.Entry { eventID = type };
+                    entry.callback.AddListener(data =>
+                    {
+                        if (!held || data is PointerEventData pointer && pointer.button == PointerEventData.InputButton.Left)
+                            holdingReset = held;
+                    });
+                    trigger.triggers.Add(entry);
+                }
+                Bind(EventTriggerType.PointerDown, true);
+                Bind(EventTriggerType.PointerUp, false);
+                Bind(EventTriggerType.PointerExit, false);
+            }
             if (phase) phase.gameObject.SetActive(false);
             if (liveFeed) normalFeedTexture = liveFeed.texture;
             if (cctvSignalMaterial) signalMaterial = new Material(cctvSignalMaterial);
@@ -70,6 +93,7 @@ namespace MaleSide
 
         void OnDisable()
         {
+            holdingReset = false;
             if (eventBus) eventBus.Unsubscribe<GameoverEvent>(OnGameOver);
             if (liveFeed) liveFeed.texture = normalFeedTexture;
         }
@@ -113,6 +137,7 @@ namespace MaleSide
             else Set(phone, viewing);
             SetLive(viewing ? cameraIndex : -1);
             UpdateCctv(viewing);
+            UpdateBreaker(viewing && CurrentCamera.Number == 7);
             if (pursuitLabel) pursuitLabel.text = string.Format(pursuitFormat, phaseEnemy.LocationName.ToUpperInvariant());
 
             if (!working)
@@ -133,16 +158,33 @@ namespace MaleSide
 
             clock.text = sideDirector.Clock;
             if (sideLabel) sideLabel.text = string.Format(sideFormat, sideDirector.Side);
-            battery.text = batteryText;
+            battery.text = sideDirector.BlackoutActive ? "RESET POWER  /  CAM 07" : batteryText;
             if (!viewing) return;
 
             var current = cameras[cameraIndex];
             cameraName.text = string.Format(cameraFormat, current.Number, current.Floor, current.RoomName);
+            if (sideDirector.BlackoutActive)
+                cameraName.text = current.Number == 7 ? "CAM 07  /  STAIR LANDING  /  BREAKER"
+                    : $"CAM {current.Number:00}  /  POWER OFFLINE  ·  RESET AT CAM 07";
             Set(shockPanel, ViewingShockCamera);
             if (shockLabel) shockLabel.text = string.Format(shockFormat, phaseEnemy.LocationName.ToUpperInvariant());
             shock.interactable = CanShock();
             ShowVent(0, "A FRONT", lockA, ventA);
             ShowVent(1, "B SIDE", lockB, ventB);
+        }
+
+        void UpdateBreaker(bool viewing)
+        {
+            if (!breakerReset || !blackout) return;
+            bool visible = viewing && (blackout.ActiveOutage || blackout.Progress >= 1);
+            Set(breakerReset.gameObject, visible);
+            if (!visible || !blackout.ActiveOutage) holdingReset = false;
+            if (!visible) return;
+            if (holdingReset) blackout.HoldReset(Time.deltaTime);
+            resetGauge.fillAmount = blackout.Progress;
+            resetLabel.text = blackout.ActiveOutage
+                ? $"HOLD TO RESET POWER   {Mathf.FloorToInt(blackout.Progress * 100)}%"
+                : "POWER RESTORED   100%";
         }
 
         void UpdateCctv(bool viewing)
