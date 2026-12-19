@@ -49,13 +49,10 @@ namespace MaleSide.Editor
             var hud = Fill(root, "Office HUD");
             var header = Plate(hud, "Clock Panel", 29, -27, 244, 76, ShellColor, Vector2.up);
             Label(header, "Location", "FLOOR 10   /   SECURITY", 16, 15, 215, 20, 15, Accent);
-            var clock = Label(header, "Clock", "09:00", 16, 36, 215, 32, 27);
+            var clock = Label(header, "Clock", "09:00", 16, 36, 125, 32, 27);
+            var sideLabel = Label(header, "Current Side", "SIDE 01", 145, 36, 84, 32, 18, Accent);
             var power = Plate(hud, "Power Panel", -29, -27, 195, 56, ShellColor, Vector2.one, Vector2.one);
             var battery = Label(power, "Battery", "Battery 100%", 14, 11, 167, 34, 20, Accent);
-            var hint = Plate(hud, "Controls Hint", 0, 24, 570, 43, ShellColor, new Vector2(.5f, 0), new Vector2(.5f, 0));
-            var officeHint = Label(hint, "Controls", "E  CCTV     F  FLASHLIGHT     Q  HIDE     ESC  PAUSE", 10, 5,
-                550, 33, 16, Muted, TextAlignmentOptions.Center);
-
             var phone = Overlay(root, "Phone CCTV", .66f);
             var device = Center(phone, "Phone Frame", 1170, 690);
             Label(device, "Title", "CCTV", 24, 18, 155, 41, 32, Accent);
@@ -105,7 +102,11 @@ namespace MaleSide.Editor
             Persistent(Command(end, "Play again", 28, 190, 268, 58), sideDirector.Restart);
             Persistent(Command(end, "Main menu", 314, 190, 273, 58), sideDirector.MainMenu);
 
-            var pursuit = Fill(root, "Pursuit Alert");
+                        var hint = Plate(end, "Controls Hint", 0, 10, 570, 43, ShellColor, new Vector2(.5f, 0), new Vector2(.5f, 0));
+            var officeHint = Label(hint, "Controls", "E  CCTV     F  FLASHLIGHT     Q  HIDE     ESC  PAUSE", 10, 5,
+                550, 33, 16, Muted, TextAlignmentOptions.Center);
+
+var pursuit = Fill(root, "Pursuit Alert");
             var alert = Plate(pursuit, "Alert", 0, -33, 468, 60, ShellColor, new Vector2(.5f, 1), new Vector2(.5f, 1));
             Label(alert, "Warning", "CAM 09  /  CONTAINMENT LOST", 10, 8, 448, 44, 22, Warning, TextAlignmentOptions.Center);
 
@@ -115,7 +116,7 @@ namespace MaleSide.Editor
             Write(ui, ("sideDirector", sideDirector), ("office", office), ("vents", locks), ("phaseEnemy", enemy), ("cameras", cams),
                 ("hud", hud.gameObject), ("phone", phone.gameObject),
                 ("pause", pause.gameObject), ("outcome", outcome.gameObject), ("pursuit", pursuit.gameObject),
-                ("shockPanel", shockBox.gameObject), ("clock", clock), ("battery", battery), ("officeHint", officeHint),
+                ("shockPanel", shockBox.gameObject), ("clock", clock), ("sideLabel", sideLabel), ("battery", battery), ("officeHint", officeHint),
                 ("cameraName", cameraName), ("ventA", a.GetComponentInChildren<TMP_Text>()),
                 ("ventB", b.GetComponentInChildren<TMP_Text>()), ("result", result), ("reason", reason),
                 ("shock", shock), ("lockA", a), ("lockB", b));

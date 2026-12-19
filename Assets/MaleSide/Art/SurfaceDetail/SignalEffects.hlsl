@@ -11,9 +11,9 @@ void CCTVSignal_float(float4 Color, float2 UV, float Time, out float3 Result)
     float luma = dot(max(Color.rgb, 0.0), float3(0.2126, 0.7152, 0.0722));
     float gain = saturate(pow(luma, 0.48) * 2.6);
     float contrast = saturate((gain - 0.16) * 1.3);
-    float grain = (MaleSideSignalRandom(floor(UV * float2(420, 240)) + floor(Time * 19)) - 0.5) * 0.13;
+
     float scan = 0.90 + 0.10 * sin(UV.y * 1100.0);
-    float tone = saturate(contrast * scan + grain + 0.015);
+    float tone = saturate(contrast * scan + 0.015);
     Result = tone.xxx;
 }
 

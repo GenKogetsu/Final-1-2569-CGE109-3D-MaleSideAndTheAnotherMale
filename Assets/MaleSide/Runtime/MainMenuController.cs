@@ -2,22 +2,18 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using UnityEngine.Serialization;
 
 namespace MaleSide
 {
     public sealed class MainMenuController : MonoBehaviour
     {
-        [SerializeField] GameObject home, nights;
-        [SerializeField] Button newGame, continueGame, settings, quit, back;
-        [FormerlySerializedAs("nightButtons"), SerializeField] Button[] sideButtons;
+        [SerializeField] GameObject home;
+        [SerializeField] Button newGame, continueGame, settings, quit;
         [SerializeField] AudioSettingsCanvas audioSettings;
         [SerializeField] AudioManager audioManager;
         [SerializeField] TMP_Text progress;
         [SerializeField] string gameplayScene = "GamePlay";
         [Header("UI Text")]
-        [SerializeField] string unlockedSideFormat = "SIDE {0:00}\nUNLOCKED";
-        [SerializeField] string lockedSideFormat = "SIDE {0:00}\nLOCKED";
         [SerializeField] string progressFormat = "{0} / {1} SIDES UNLOCKED";
         public const string ProgressKey = "MaleSide.HighestUnlockedSide";
         public static int PendingSide { get; private set; }
@@ -27,29 +23,17 @@ namespace MaleSide
             Time.timeScale=1;
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
             newGame.onClick.AddListener(NewGame);
-            continueGame.onClick.AddListener(ShowContinue);
-            continueGame.onClick.AddListener(audioManager.PlayMenuConfirm);
+            continueGame.onClick.AddListener(ContinueGame);
             settings.onClick.AddListener(audioSettings.Open);
             quit.GetComponent<HoldToExit>().Completed.AddListener(Application.Quit);
-            back.onClick.AddListener(ShowHome);
-            back.onClick.AddListener(audioManager.PlayMenuConfirm);
-            for(int i=0;i<sideButtons.Length;i++){int side=i+1;sideButtons[i].onClick.AddListener(()=>PlaySide(side));}
             ShowHome();
         }
         void Start()=>audioManager.ApplyState(SideStatus.Briefing);
         public void NewGame()=>PlaySide(1);
-        public void ShowContinue()
-        {
-            home.SetActive(false);nights.SetActive(true);
-            for(int i=0;i<sideButtons.Length;i++)
-            {
-                bool unlocked=i<HighestUnlocked;sideButtons[i].interactable=unlocked;
-                sideButtons[i].GetComponentInChildren<TMP_Text>().text=string.Format(unlocked?unlockedSideFormat:lockedSideFormat,i+1);
-            }
-        }
+        public void ContinueGame() => PlaySide(HighestUnlocked);
         public void ShowHome()
         {
-            home.SetActive(true);nights.SetActive(false);
+            home.SetActive(true);
             progress.text=string.Format(progressFormat,HighestUnlocked,SideTuning.FinalSide);
         }
         public void PlaySide(int side)

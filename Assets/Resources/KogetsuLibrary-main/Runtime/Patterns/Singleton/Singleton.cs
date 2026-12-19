@@ -15,6 +15,21 @@ namespace Kogetsu.Library.DesignPatternCore
         private static T _instance;
         private static bool _applicationIsQuitting;
 
+#if UNITY_EDITOR
+        static Singleton()
+        {
+            UnityEditor.EditorApplication.playModeStateChanged += ResetPlayModeState;
+        }
+
+        private static void ResetPlayModeState(UnityEditor.PlayModeStateChange state)
+        {
+            if (state != UnityEditor.PlayModeStateChange.ExitingEditMode) return;
+
+            _instance = null;
+            _applicationIsQuitting = false;
+        }
+#endif
+
         #region Documentation - XML
         /// <summary>
         /// <para> Summary : </para>

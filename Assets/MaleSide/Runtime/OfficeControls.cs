@@ -10,6 +10,7 @@ namespace MaleSide
         [SerializeField] Transform eye, seated, underDesk;
         [SerializeField] Light flashlight;
         [SerializeField] AudioSettingsCanvas audioSettings;
+        [SerializeField] DebugWindow debugWindow;
         [SerializeField] float sensitivity = .13f;
         [SerializeField] InputActionReference look, phone, hide, torch, pause;
         [SerializeField] bool showDebug;
@@ -44,6 +45,13 @@ namespace MaleSide
 
         void Update()
         {
+#if UNITY_EDITOR
+            if (debugWindow)
+            {
+                debugWindow.Tick(this);
+                if (debugWindow.IsOpen) return;
+            }
+#endif
             if (sideDirector.JumpscareThreat)
             {
                 var direction = sideDirector.JumpscareThreat.JumpscareFocus - eye.position;
@@ -112,6 +120,9 @@ namespace MaleSide
         public void SyncCursor()
         {
             var free = !sideDirector.Simulating || phoneOpen;
+#if UNITY_EDITOR
+            free |= debugWindow && debugWindow.IsOpen;
+#endif
             if (!free && Cursor.lockState != CursorLockMode.Locked) suppressTorchFrame = Time.frameCount;
             Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = free;

@@ -13,19 +13,20 @@ namespace MaleSide
         [SerializeField] PhaseThreat phaseEnemy;
         [SerializeField] SecurityCamera[] cameras;
         [SerializeField] GameObject hud, phone, pause, outcome, pursuit, shockPanel;
-        [SerializeField] TMP_Text clock, battery, officeHint, cameraName, phase, ventA, ventB, result, reason;
+        [SerializeField] TMP_Text clock, sideLabel, battery, officeHint, cameraName, phase, ventA, ventB, result, reason;
         [SerializeField] TMP_Text shockLabel, pursuitLabel;
         [SerializeField] Button shock, lockA, lockB;
         [SerializeField] bool showDebug;
         [SerializeField] PhonePresentation phonePresentation;
         [Header("Blackout and game over")]
         [SerializeField] RawImage liveFeed, deathNoise;
-        [SerializeField] Material lowLightMaterial, deathNoiseMaterial;
+        [SerializeField] Material lowLightMaterial, deathNoiseMaterial, cctvSignalMaterial;
         [SerializeField] CanvasGroup outcomeGroup;
         [SerializeField, Min(.1f)] float resultFadeSeconds = .7f;
         const float DeathNoiseSeconds = 2f;
         Texture normalFeedTexture;
-        RenderTexture lowLightFrame, deathNoiseFrame;
+        RenderTexture lowLightFrame, deathNoiseFrame, signalFrame;
+        Material signalMaterial;
         EventBus eventBus;
         float gameOverTime = -1;
         [Header("UI Text")]
@@ -33,9 +34,7 @@ namespace MaleSide
         [SerializeField] string completeTitle = "Side complete", gameOverTitle = "Game over";
         [SerializeField] string unlockedFormat = "Side {0} is unlocked.", allCompleteText = "All seven Sides complete.";
         [SerializeField] string batteryText = "Battery";
-        [SerializeField] string hiddenHint = "UNDER DESK  ·  Q / Mouse Forward to rise";
-        [SerializeField] string phoneHint = "E / Right Click to put the phone away";
-        [SerializeField] string offlineHint = "PHONE OFFLINE  ·  Q / Mouse Forward to hide";
+        [SerializeField] string sideFormat = "SIDE {0:00}";
         [SerializeField] string controlsHint = "E  CCTV     F  FLASHLIGHT     Q  HIDE     ESC  PAUSE";
         [SerializeField] string cameraFormat = "CAM {0:00}  /  FLOOR {1}  /  {2}";
         [SerializeField] string shockFormat = "SHOCK {0}";
@@ -50,6 +49,7 @@ namespace MaleSide
         {
             if (phase) phase.gameObject.SetActive(false);
             if (liveFeed) normalFeedTexture = liveFeed.texture;
+            if (cctvSignalMaterial) signalMaterial = new Material(cctvSignalMaterial);
             if (!outcomeGroup && outcome)
             {
                 outcomeGroup = outcome.GetComponent<CanvasGroup>();
@@ -77,7 +77,9 @@ namespace MaleSide
         void OnDestroy()
         {
             ReleaseFrame(lowLightFrame);
+            ReleaseFrame(signalFrame);
             ReleaseFrame(deathNoiseFrame);
+            if (signalMaterial) Destroy(signalMaterial);
         }
 
         static void ReleaseFrame(RenderTexture frame)
@@ -101,6 +103,11 @@ namespace MaleSide
             Set(pause, status == SideStatus.Paused);
             Set(pursuit, status == SideStatus.Pursuit);
             UpdateOutcome(status);
+            if (officeHint)
+            {
+                officeHint.text = controlsHint;
+                officeHint.transform.parent.gameObject.SetActive(status == SideStatus.Lost);
+            }
             Set(hud, working && !viewing);
             if (phonePresentation) phonePresentation.SetVisible(viewing);
             else Set(phone, viewing);
@@ -125,11 +132,8 @@ namespace MaleSide
             }
 
             clock.text = sideDirector.Clock;
+            if (sideLabel) sideLabel.text = string.Format(sideFormat, sideDirector.Side);
             battery.text = batteryText;
-            officeHint.text = office.Hidden ? hiddenHint
-                : viewing ? phoneHint
-                : sideDirector.Battery == 0 ? offlineHint
-                : controlsHint;
             if (!viewing) return;
 
             var current = cameras[cameraIndex];
@@ -145,19 +149,35 @@ namespace MaleSide
         {
             bool lowLight = viewing && sideDirector.BlackoutActive;
             if (viewing) CurrentCamera.SetLowLight(lowLight);
-            if (!liveFeed || !normalFeedTexture || !lowLightMaterial) return;
-            if (!lowLight)
+            if (!liveFeed || !normalFeedTexture) return;
+            if (!viewing)
             {
                 liveFeed.texture = normalFeedTexture;
                 return;
             }
-            if (!lowLightFrame)
+            Texture source = normalFeedTexture;
+            if (lowLight && lowLightMaterial)
             {
-                lowLightFrame = new RenderTexture(normalFeedTexture.width, normalFeedTexture.height, 0, RenderTextureFormat.ARGB32);
-                lowLightFrame.name = "Blackout CCTV Frame";
+                if (!lowLightFrame)
+                {
+                    lowLightFrame = new RenderTexture(source.width, source.height, 0, RenderTextureFormat.ARGB32);
+                    lowLightFrame.name = "Blackout CCTV Frame";
+                }
+                Graphics.Blit(source, lowLightFrame, lowLightMaterial, 0);
+                source = lowLightFrame;
             }
-            Graphics.Blit(normalFeedTexture, lowLightFrame, lowLightMaterial, 0);
-            liveFeed.texture = lowLightFrame;
+            if (signalMaterial)
+            {
+                if (!signalFrame)
+                {
+                    signalFrame = new RenderTexture(source.width, source.height, 0, RenderTextureFormat.ARGB32);
+                    signalFrame.name = "CCTV Signal Frame";
+                }
+                signalMaterial.SetFloat("_SignalTime", Time.unscaledTime);
+                Graphics.Blit(source, signalFrame, signalMaterial, 0);
+                source = signalFrame;
+            }
+            liveFeed.texture = source;
         }
 
         void DrawDeathNoise()
