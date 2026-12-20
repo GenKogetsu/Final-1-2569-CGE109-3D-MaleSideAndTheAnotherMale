@@ -21,15 +21,19 @@ namespace MaleSide
         float originalFov, originalNearClip;
         Quaternion jumpscareAim;
         float shakeTime;
+        const float DeskExitDuration = .42f;
+        Vector3 exitStart;
+        float exitElapsed;
         int suppressTorchFrame = -1;
 
         public Vector3 PlayerPosition => eye.position;
 #if UNITY_EDITOR
-        internal Vector3 DebugAttackPosition => eye.position +
+        internal Vector3 DebugAttackPosition => new Vector3(eye.position.x, seated.position.y, eye.position.z) +
             Vector3.ProjectOnPlane(eye.forward, Vector3.up).normalized * 1.1f - Vector3.up * 1.46f;
 #endif
         public bool PhoneOpen => phoneOpen;
         public bool Hidden => hidden;
+        internal bool NeedsDeskExit => hidden || (eye.position - seated.position).sqrMagnitude > .0001f;
         public bool FlashlightOn => flashlightOn;
 
         void Awake()
@@ -174,6 +178,25 @@ namespace MaleSide
             var anchor = hidden ? underDesk : seated;
             eye.position = Vector3.Lerp(eye.position, anchor.position, 1 - Mathf.Exp(-16 * Time.deltaTime));
             eye.rotation = anchor.rotation * Quaternion.Euler(pitch, yaw, 0);
+        }
+
+        internal void BeginDeskExit()
+        {
+            hidden = false;
+            exitStart = eye.position;
+            exitElapsed = 0;
+            sideDirector.Audio.PlayHide(false);
+        }
+
+        internal bool TickDeskExit(float delta)
+        {
+            exitElapsed += delta;
+            float t = Mathf.Clamp01(exitElapsed / DeskExitDuration);
+            // Pull clear of the desk before lifting the camera back to seated height.
+            var position = Vector3.Lerp(exitStart, seated.position, Mathf.SmoothStep(0, 1, t / .62f));
+            position.y = Mathf.Lerp(exitStart.y, seated.position.y, Mathf.SmoothStep(0, 1, (t - .38f) / .62f));
+            eye.position = t >= 1 ? seated.position : position;
+            return t >= 1;
         }
 
         bool HasPower()

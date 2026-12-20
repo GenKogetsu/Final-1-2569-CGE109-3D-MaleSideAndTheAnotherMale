@@ -16,7 +16,7 @@ namespace MaleSide
             Reason = reason;
         }
     }
-    public enum SideStatus { Briefing, Working, Paused, Pursuit, Survived, Lost, Jumpscare }
+    public enum SideStatus { Briefing, Working, Paused, Pursuit, Survived, Lost, Jumpscare, LeavingDesk }
 
     public sealed class SideDirector : MonoBehaviour
     {
@@ -56,6 +56,7 @@ namespace MaleSide
         }
         public bool Working => status == SideStatus.Working;
         public bool Simulating => Working || status == SideStatus.Pursuit;
+        bool AttackInProgress => status is SideStatus.LeavingDesk or SideStatus.Jumpscare;
         public float PowerDrainPerSecond
         {
             get
@@ -84,6 +85,11 @@ namespace MaleSide
         public void MainMenu() => MainMenuController.ReturnToMenu();
         void Update()
         {
+            if (status == SideStatus.LeavingDesk)
+            {
+                if (office.TickDeskExit(Time.deltaTime)) StartKill();
+                return;
+            }
             if (status == SideStatus.Jumpscare)
             {
                 jumpscareRemaining -= Time.deltaTime;
@@ -106,14 +112,14 @@ namespace MaleSide
                 PlayerPrefs.SetInt(SaveKey, side);
                 PlayerPrefs.Save();
             }
-            if (status is SideStatus.Pursuit or SideStatus.Jumpscare) SetStatus(SideStatus.Working);
+            if (status == SideStatus.Pursuit || AttackInProgress) SetStatus(SideStatus.Working);
             Side = side;
             Restart();
         }
 
         internal void DebugAttack(Threat threat)
         {
-            if (!Working || office.Hidden) DebugStartSide(Side);
+            if (!Working) DebugStartSide(Side);
             threat.DebugAttack(office.DebugAttackPosition);
         }
 #endif
@@ -127,7 +133,7 @@ namespace MaleSide
 
         public void Restart()
         {
-            if (status is SideStatus.Pursuit or SideStatus.Jumpscare) return;
+            if (status == SideStatus.Pursuit || AttackInProgress) return;
             elapsed = 0;
             Battery = tuning.batteryCapacity;
             LossReason = string.Empty;
@@ -142,7 +148,7 @@ namespace MaleSide
 
         public void Briefing()
         {
-            if (status is SideStatus.Pursuit or SideStatus.Jumpscare) return;
+            if (status == SideStatus.Pursuit || AttackInProgress) return;
             MainMenu();
         }
 
@@ -171,18 +177,27 @@ namespace MaleSide
             jumpscareRemaining = duration;
             LossReason = reason;
             office.CloseTools();
-            SetStatus(SideStatus.Jumpscare);
-            EventBus.Instance.Publish(new PlayerKilledEvent(threat, reason));
+            if (office.NeedsDeskExit)
+            {
+                SetStatus(SideStatus.LeavingDesk);
+                office.BeginDeskExit();
+                return;
+            }
+            StartKill();
         }
 
-        public void Lose(Threat threat, string reason)
+        public void Lose(Threat threat, string reason) => BeginJumpscare(threat, 0, reason);
+
+        void StartKill()
         {
-            if (!Simulating) return;
-            LossReason = reason;
-            office.CloseTools();
-            jumpscareThreat = threat;
-            EventBus.Instance.Publish(new PlayerKilledEvent(threat, reason));
-            FinishLoss();
+            bool animate = jumpscareThreat && jumpscareRemaining > 0;
+            if (animate)
+            {
+                SetStatus(SideStatus.Jumpscare);
+                jumpscareThreat.PlayJumpscare();
+            }
+            EventBus.Instance.Publish(new PlayerKilledEvent(jumpscareThreat, LossReason));
+            if (!animate) FinishLoss();
         }
 
         void FinishLoss()
@@ -242,12 +257,13 @@ namespace MaleSide
         void SetStatus(SideStatus next)
         {
 #if UNITY_EDITOR
-            if (next == SideStatus.Jumpscare && Time.timeScale > 1)
+            bool attacking = next is SideStatus.LeavingDesk or SideStatus.Jumpscare;
+            if (attacking && Time.timeScale > 1)
             {
                 speedBeforeJumpscare = Time.timeScale;
                 Time.timeScale = 1;
             }
-            else if (status == SideStatus.Jumpscare && speedBeforeJumpscare > 1)
+            else if (!attacking && AttackInProgress && speedBeforeJumpscare > 1)
             {
                 if (Time.timeScale == 1) Time.timeScale = speedBeforeJumpscare;
                 speedBeforeJumpscare = 0;

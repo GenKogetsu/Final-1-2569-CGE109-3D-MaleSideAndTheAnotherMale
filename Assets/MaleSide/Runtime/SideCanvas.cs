@@ -28,6 +28,8 @@ namespace MaleSide
         [SerializeField] RawImage liveFeed, deathNoise;
         [SerializeField] Material lowLightMaterial, deathNoiseMaterial, cctvSignalMaterial;
         [SerializeField] CanvasGroup outcomeGroup;
+        [SerializeField] Image resultBanner;
+        [SerializeField] Sprite completeBanner, lostBanner;
         [SerializeField, Min(.1f)] float resultFadeSeconds = .7f;
         const float DeathNoiseSeconds = 2f;
         Texture normalFeedTexture;
@@ -146,13 +148,13 @@ namespace MaleSide
             {
                 if (status == SideStatus.Survived)
                 {
-                    result.text = completeTitle;
+                    ShowResult(completeBanner, completeTitle);
                     reason.text = sideDirector.Side < SideTuning.FinalSide
                         ? string.Format(unlockedFormat, sideDirector.Side + 1) : allCompleteText;
                 }
                 else if (status == SideStatus.Lost)
                 {
-                    result.text = gameOverTitle;
+                    ShowResult(lostBanner, gameOverTitle);
                     reason.text = sideDirector.LossReason;
                 }
                 return;
@@ -190,7 +192,20 @@ namespace MaleSide
                 return;
             }
             resetGauge.fillAmount = blackout.Progress;
-            resetLabel.text = $"Reset light   {Mathf.FloorToInt(blackout.Progress * 100)}%";
+            int percent = Mathf.FloorToInt(blackout.Progress * 100);
+            resetLabel.text = breakerReset.image.sprite ? $"{percent}%" : $"Reset light   {percent}%";
+        }
+
+        void ShowResult(Sprite banner, string title)
+        {
+            bool useBanner = resultBanner && banner;
+            if (resultBanner)
+            {
+                resultBanner.sprite = banner;
+                resultBanner.enabled = useBanner;
+            }
+            result.enabled = !useBanner;
+            if (!useBanner) result.text = title;
         }
 
         void UpdateCctv(bool viewing)
@@ -281,6 +296,7 @@ namespace MaleSide
             bool locked = vents.LockedRoute == route;
             bool locking = vents.PendingRoute == route;
             button.interactable = !locked && !locking;
+            label.enabled = locking || locked || !button.image.sprite;
             if (locking)
             {
                 float seconds = Mathf.Ceil(vents.RemainingLockTime * 10) / 10;

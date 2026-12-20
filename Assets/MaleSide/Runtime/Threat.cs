@@ -160,15 +160,19 @@ namespace MaleSide
                 (!Moving && !PlanMovement(floorTarget)))
             {
                 StopMovement();
-                var direction = floorTarget - transform.position;
-                if (direction.sqrMagnitude > .001f) transform.rotation = Quaternion.LookRotation(direction);
-                movementStateHash = animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
-                animator.Play(Animator.StringToHash(selectedJumpscare.state), 0, 0);
                 sideDirector.BeginJumpscare(this, selectedJumpscare.duration, reason);
                 return;
             }
 
             Advance(delta);
+        }
+
+        internal void PlayJumpscare()
+        {
+            var direction = Vector3.ProjectOnPlane(sideDirector.PlayerPosition - transform.position, Vector3.up);
+            if (direction.sqrMagnitude > .001f) transform.rotation = Quaternion.LookRotation(direction);
+            movementStateHash = animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
+            animator.Play(Animator.StringToHash(selectedJumpscare.state), 0, 0);
         }
 
         protected void StopMovement()

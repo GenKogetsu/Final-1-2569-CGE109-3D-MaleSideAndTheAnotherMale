@@ -11,10 +11,12 @@ namespace MaleSide
         {
             public Button button;
             public int cameraIndex;
+            public Sprite selectedSprite;
         }
         [SerializeField] SideCanvas cctv;
         [SerializeField] GameObject floor9, floor10;
         [SerializeField] Button tab9, tab10;
+        [SerializeField] Sprite selectedFloor;
         [SerializeField] TMP_Text selectedRoom;
         [SerializeField] RoomButton[] rooms;
         int floor = 9, previous = -1;
@@ -36,8 +38,16 @@ namespace MaleSide
         {
             floor=value;
             floor9.SetActive(floor==9);floor10.SetActive(floor==10);
-            tab9.image.color=floor==9?selected:normal;tab10.image.color=floor==10?selected:normal;
+            SetSelected(tab9, selectedFloor, floor == 9);
+            SetSelected(tab10, selectedFloor, floor == 10);
         }
+
+        void SetSelected(Button button, Sprite activeSprite, bool active)
+        {
+            if (activeSprite) button.image.overrideSprite = active ? activeSprite : null;
+            else button.image.color = active ? selected : normal;
+        }
+
         void LateUpdate()
         {
             int current=cctv.CameraIndex;
@@ -45,9 +55,10 @@ namespace MaleSide
             {
                 previous=current;
                 ShowFloor(cctv.CurrentCamera.Floor);
+                foreach (var room in rooms)
+                    SetSelected(room.button, room.selectedSprite, room.cameraIndex == current);
+                selectedRoom.text = string.Format(selectedRoomFormat, cctv.CurrentCamera.RoomName);
             }
-            selectedRoom.text=string.Format(selectedRoomFormat, cctv.CurrentCamera.RoomName);
-            foreach(var room in rooms)room.button.image.color=room.cameraIndex==current?selected:normal;
         }
     }
 }
