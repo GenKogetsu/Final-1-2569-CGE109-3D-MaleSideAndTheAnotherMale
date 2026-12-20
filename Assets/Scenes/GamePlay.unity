@@ -29134,7 +29134,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!224 &427247793
 RectTransform:
@@ -55031,7 +55031,7 @@ Transform:
   m_GameObject: {fileID: 823342669}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0.02121, y: -0.0005, z: 0.02349}
+  m_LocalPosition: {x: 0.02121, y: -0.0005, z: 0.02557}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -60607,7 +60607,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!224 &913334706
 RectTransform:
@@ -73434,7 +73434,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!224 &1115522917
 RectTransform:
@@ -75215,7 +75215,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d07058b9b6930b340a741c3e36679b46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.BlackoutController
-  saboteur: {fileID: 2123028004}
   breaker: {fileID: 1093242516}
   resetSeconds: 4
   buildingLights:
@@ -101105,7 +101104,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!224 &1476228220
 RectTransform:
@@ -114648,7 +114647,9 @@ MonoBehaviour:
   hideUnderDesk: {fileID: 8300000, guid: 3b421a60b28341cfbc800c94d7f2bd11, type: 3}
   leaveDesk: {fileID: 8300000, guid: 1f56ee27f13445b1a1454a7f4cfd835d, type: 3}
   batteryLow: {fileID: 8300000, guid: c5900491acdd4b3da0306333a97b2e07, type: 3}
+  batteryCritical: {fileID: 8300000, guid: 0e33b059bc8c3884d96f826dd61d16de, type: 3}
   phoneOffline: {fileID: 8300000, guid: 4f830c3778fa4df4980346e122b00ba0, type: 3}
+  powerDenied: {fileID: 8300000, guid: 943fab928c2dadd4281ac78d9fb0e399, type: 3}
   ductMotor: {fileID: 8300000, guid: a2ac6e8abfbc45679a208600a449f618, type: 3}
   showDebug: 0
 --- !u!4 &1633341053
@@ -121145,7 +121146,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!224 &1725945634
 RectTransform:
@@ -132607,7 +132608,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 0
 --- !u!224 &1866611588
 RectTransform:
@@ -140536,7 +140537,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!224 &1994355743
 RectTransform:
@@ -145694,7 +145695,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!224 &2062241670
 RectTransform:

@@ -13,26 +13,23 @@ namespace MaleSide
         {
             bool visible = sideDirector.Working && !office.PhoneOpen && !office.Hidden;
             bool powered = visible && sideDirector.Battery > 0;
-            phoneHint.SetActive(powered);
-            if (flashlightHint) flashlightHint.SetActive(powered);
-            hideHint.SetActive(visible);
-            if (riseHint)
-            {
-                bool hidden = sideDirector.Working && office.Hidden;
-                riseHint.SetActive(hidden);
-                if (hidden) FacePlayer(riseHint.transform);
-            }
-            if (!visible) return;
-            FacePlayer(phoneHint.transform);
-            if (flashlightHint && powered) FacePlayer(flashlightHint.transform);
-            FacePlayer(hideHint.transform);
+            ShowHint(phoneHint, powered);
+            ShowHint(flashlightHint, powered);
+            ShowHint(hideHint, visible);
+            ShowHint(riseHint, sideDirector.Working && office.Hidden);
         }
 
-        void FacePlayer(Transform hint)
+        void ShowHint(GameObject hint, bool visible)
         {
-            var direction = hint.position - playerView.position;
-            if (direction.sqrMagnitude > .0001f)
-                hint.rotation = Quaternion.LookRotation(direction, playerView.up);
+            if (!hint) return;
+            if (hint.activeSelf != visible) hint.SetActive(visible);
+            if (!visible) return;
+            var panel = hint.transform;
+            var direction = panel.position - playerView.position;
+            if (direction.sqrMagnitude <= .0001f) return;
+            // World-space canvas text faces local -Z. Keep it upright as the player looks around.
+            var up = Mathf.Abs(direction.normalized.y) > .999f ? playerView.up : Vector3.up;
+            panel.LookAt(panel.position + direction, up);
         }
     }
 }

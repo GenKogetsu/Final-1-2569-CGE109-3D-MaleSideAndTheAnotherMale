@@ -163,7 +163,7 @@ namespace MaleSide
             }
             if (phone.action.WasPressedThisFrame()) TogglePhone();
             if (Time.frameCount != suppressTorchFrame && torch.action.WasPressedThisFrame() &&
-                !phoneOpen && !hidden) ToggleFlashlight();
+                !phoneOpen) ToggleFlashlight();
 
             if (!phoneOpen)
             {
@@ -179,20 +179,20 @@ namespace MaleSide
         bool HasPower()
         {
             if (sideDirector.Battery > 0) return true;
-            sideDirector.Audio.PlayOffline();
+            sideDirector.Audio.PlayPowerDenied();
             return false;
         }
 
         void ToggleFlashlight()
         {
-            if (!HasPower()) return;
+            if (!HasPower() || hidden) return;
             SetFlashlight(!flashlightOn);
             sideDirector.Audio.PlayFlashlight(flashlightOn);
         }
 
         public void TogglePhone()
         {
-            if (!sideDirector.Working || hidden || !HasPower()) return;
+            if (!sideDirector.Working || !HasPower() || hidden) return;
             phoneOpen = !phoneOpen;
             SetFlashlight(false);
             sideDirector.Audio.SetPhoneOpen(phoneOpen);

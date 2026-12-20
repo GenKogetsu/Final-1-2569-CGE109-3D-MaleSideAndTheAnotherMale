@@ -20,6 +20,7 @@ namespace MaleSide
         RouteNode previousNode;
         Transform[] previousCorners;
         float grace, retryDelay;
+        bool canDetour;
 
         protected override void OnMovementStarted() => audioManager.Play(steps);
 
@@ -28,6 +29,7 @@ namespace MaleSide
             current = origin;
             previousNode = null;
             retryDelay = 0;
+            canDetour = false;
             ResetPosition(origin.PickStop());
             NextCheck = firstDelay;
             step = Step.Waiting;
@@ -51,6 +53,12 @@ namespace MaleSide
             {
                 case Step.Waiting:
                     if (!ShouldAct(delta)) break;
+                    if (canDetour)
+                    {
+                        canDetour = false;
+                        var breaker = sideDirector.PickBreakerDetour();
+                        if (breaker && Travel(breaker, null, optional: true)) break;
+                    }
                     var link = current.PickLink();
                     if (link == null)
                     {
@@ -59,18 +67,11 @@ namespace MaleSide
                         step = Step.CheckingDoor;
                         break;
                     }
-                    previousNode = current;
-                    previousStop = transform.position;
-                    previousCorners = link.corners;
-                    destination = link.destination;
-                    travelTarget = destination.PickStop();
-                    Go(travelTarget, link.corners);
-                    step = Step.Traveling;
+                    Travel(link.destination, link.corners);
                     break;
                 case Step.Traveling:
                     if (!Advance(delta)) break;
                     current = destination;
-                    sideDirector.CheckPowerSabotage(this, current);
                     if (!current.HasOutgoing) NextCheck = 0;
                     step = Step.Waiting;
                     break;
@@ -100,11 +101,25 @@ namespace MaleSide
                     if (!Advance(delta)) break;
                     if (previousNode) current = previousNode;
                     else { ResetThreat(); break; }
+                    canDetour = true;
                     NextCheck = firstDelay;
                     step = Step.Waiting;
                     break;
             }
         }
 
+        bool Travel(RouteNode next, Transform[] corners, bool optional = false)
+        {
+            var stop = next.PickStop();
+            if (PlanMovement(stop, corners)) OnMovementStarted();
+            else if (optional) return false;
+            previousNode = current;
+            previousStop = transform.position;
+            previousCorners = corners;
+            destination = next;
+            travelTarget = stop;
+            step = Step.Traveling;
+            return true;
+        }
     }
 }

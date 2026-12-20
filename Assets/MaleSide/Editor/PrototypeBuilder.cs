@@ -208,7 +208,8 @@ namespace MaleSide.Editor
                 ("cctvFeed", Clip("CCTV Feed.wav")), ("flashlightOn", Clip("Flashlight On.wav")),
                 ("flashlightOff", Clip("Flashlight Off.wav")), ("hideUnderDesk", Clip("Hide Under Desk.wav")),
                 ("leaveDesk", Clip("Leave Desk.wav")), ("batteryLow", Clip("Battery Low.wav")),
-                ("phoneOffline", Clip("Phone Offline.wav")), ("ductMotor", Clip("Duct Motor.wav")));
+                ("batteryCritical", Clip("Battery Critical.wav")), ("phoneOffline", Clip("Phone Offline.wav")),
+                ("powerDenied", Clip("Power Denied.wav")), ("ductMotor", Clip("Duct Motor.wav")));
         }
 
         static AudioClip Clip(string name)

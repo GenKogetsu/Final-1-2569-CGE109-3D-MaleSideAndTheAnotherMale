@@ -14,7 +14,7 @@ namespace MaleSide
         [UnityEngine.Serialization.FormerlySerializedAs("shiftComplete"), SerializeField] AudioClip sideComplete;
         [SerializeField] AudioClip phoneRaise, phoneLower, cameraSwitch, cctvFeed;
         [SerializeField] AudioClip flashlightOn, flashlightOff, hideUnderDesk, leaveDesk;
-        [SerializeField] AudioClip batteryLow, phoneOffline, ductMotor;
+        [SerializeField] AudioClip batteryLow, batteryCritical, phoneOffline, powerDenied, ductMotor;
         [SerializeField] bool showDebug;
         readonly Dictionary<AudioSource, float> mixLevels = new();
         readonly HashSet<AudioSource> active = new();
@@ -50,7 +50,9 @@ namespace MaleSide
         public void PlayFlashlight(bool on) => Play(on ? flashlightOn : flashlightOff, .62f);
         public void PlayHide(bool hidden) => Play(hidden ? hideUnderDesk : leaveDesk, .55f);
         public void PlayLowBattery() => Play(batteryLow, .57f);
+        public void PlayCriticalBattery() => Play(batteryCritical, .62f);
         public void PlayOffline() => Play(phoneOffline, .64f);
+        public void PlayPowerDenied() => Play(powerDenied, .55f);
 
         public void SetPhoneOpen(bool open)
         {

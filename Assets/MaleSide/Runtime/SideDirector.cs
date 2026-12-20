@@ -21,7 +21,7 @@ namespace MaleSide
     public sealed class SideDirector : MonoBehaviour
     {
         const string SaveKey = "MaleSide.HighestUnlockedSide";
-        const float LowBattery = 20;
+        internal const int LowBatteryPercent = 15, CriticalBatteryPercent = 5;
         [EditOnInspector, SerializeField] SideTuning tuning;
         [SerializeField] Threat[] threats;
         [SerializeField] OfficeControls office;
@@ -42,16 +42,17 @@ namespace MaleSide
         public Threat JumpscareThreat => status == SideStatus.Jumpscare ? jumpscareThreat : null;
         public int HighestUnlocked => Mathf.Clamp(PlayerPrefs.GetInt(SaveKey, 1), 1, SideTuning.FinalSide);
         public int Side { get; private set; } = 1;
-        public float Battery { get; private set; } = 100;
-        public int BatteryPercent => Mathf.CeilToInt(Battery);
+        public float Battery { get; private set; }
+        public int BatteryPercent => Mathf.CeilToInt(100 * Mathf.Clamp01(Battery / tuning.batteryCapacity));
         public string LossReason { get; private set; }
         public int Minute => Mathf.Min(960, 540 + Mathf.FloorToInt(elapsed * 60 / tuning.secondsPerHour));
         public int Hour => Mathf.Min(15, Minute / 60);
         public string Clock => $"{Minute / 60:00}:{Minute % 60:00}";
         public bool BlackoutActive => blackout && blackout.ActiveOutage;
-        public void CheckPowerSabotage(FrontThreat ghost, RouteNode location)
+        public RouteNode PickBreakerDetour()
         {
-            if (Working && blackout) blackout.CheckSabotage(ghost, location);
+            if (!Working || !blackout || blackout.ActiveOutage || !blackout.Breaker) return null;
+            return Random.value < tuning.BreakerDetourChance(Side) ? blackout.Breaker : null;
         }
         public bool Working => status == SideStatus.Working;
         public bool Simulating => Working || status == SideStatus.Pursuit;
@@ -68,7 +69,12 @@ namespace MaleSide
         }
         public float PowerUsageMultiplier => tuning.standbyDrain > 0 ? PowerDrainPerSecond / tuning.standbyDrain : 0;
 
-        void Awake() => SetStatus(SideStatus.Briefing);
+        void Awake()
+        {
+            Battery = tuning.batteryCapacity;
+            SetStatus(SideStatus.Briefing);
+        }
+
         void Start()
         {
             int side = MainMenuController.ConsumeSide();
@@ -123,7 +129,7 @@ namespace MaleSide
         {
             if (status is SideStatus.Pursuit or SideStatus.Jumpscare) return;
             elapsed = 0;
-            Battery = 100;
+            Battery = tuning.batteryCapacity;
             LossReason = string.Empty;
             jumpscareThreat = null;
             audioManager.StopAll();
@@ -194,14 +200,17 @@ namespace MaleSide
 
         void Drain(float amount)
         {
-            float previous = Battery;
+            int previous = BatteryPercent;
             Battery = Mathf.Max(0, Battery - amount);
-            if (previous > 0 && Battery == 0)
+            int current = BatteryPercent;
+            if (current == previous) return;
+            if (current == 0)
             {
                 office.CloseTools();
                 audioManager.PlayOffline();
             }
-            else if (previous > LowBattery && Battery <= LowBattery) audioManager.PlayLowBattery();
+            else if (previous > CriticalBatteryPercent && current <= CriticalBatteryPercent) audioManager.PlayCriticalBattery();
+            else if (previous > LowBatteryPercent && current <= LowBatteryPercent) audioManager.PlayLowBattery();
         }
 
         void Tick(float delta)
@@ -226,6 +235,7 @@ namespace MaleSide
             {
                 if (!Simulating) break;
                 if (Working || threat is PhaseThreat) threat.Simulate(delta);
+                if (Working && blackout) blackout.CheckSabotage(threat);
             }
         }
 

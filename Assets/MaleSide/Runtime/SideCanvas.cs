@@ -134,7 +134,8 @@ namespace MaleSide
                 officeHint.transform.parent.gameObject.SetActive(status == SideStatus.Lost);
             }
             Set(hud, working && !viewing);
-            if (phonePresentation) phonePresentation.SetVisible(viewing);
+            int percent = sideDirector.BatteryPercent;
+            if (phonePresentation) phonePresentation.SetVisible(viewing, percent <= SideDirector.LowBatteryPercent);
             else Set(phone, viewing);
             SetLive(viewing ? cameraIndex : -1);
             UpdateBreaker(viewing && CurrentCamera.Number == 7);
@@ -159,9 +160,10 @@ namespace MaleSide
 
             clock.text = sideDirector.Clock;
             if (sideLabel) sideLabel.text = string.Format(sideFormat, sideDirector.Side);
+            string charge = BatteryDisplay.Format(percent);
             battery.text = sideDirector.BlackoutActive
-                ? $"{sideDirector.BatteryPercent}%   RESET POWER / CAM 07"
-                : $"{batteryText}  {sideDirector.BatteryPercent}%";
+                ? $"{charge}   RESET POWER / CAM 07"
+                : $"{batteryText}  {charge}";
             if (!viewing) return;
 
             var current = cameras[cameraIndex];

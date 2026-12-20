@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NaughtyAttributes;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -7,7 +8,6 @@ namespace MaleSide
     public sealed class BlackoutController : MonoBehaviour
     {
         [Header("CAM 07 breaker")]
-        [SerializeField] FrontThreat saboteur;
         [SerializeField] RouteNode breaker;
         [SerializeField, Min(.1f)] float resetSeconds = 4;
         public float Progress { get; private set; }
@@ -28,18 +28,25 @@ namespace MaleSide
         MaterialPropertyBlock dark;
         Light flickering;
         float nextFlicker, flickerRemaining;
+        readonly HashSet<Threat> atBreaker = new();
 
         public bool ActiveOutage => activeOutage;
+        public RouteNode Breaker => breaker;
 
         public void ResetForSide()
         {
             Restore();
+            atBreaker.Clear();
             Progress = 0;
         }
 
-        public void CheckSabotage(FrontThreat ghost, RouteNode location)
+        public void CheckSabotage(Threat ghost)
         {
-            if (breaker && location == breaker && ghost == saboteur && !activeOutage) StartOutage();
+            if (!breaker) return;
+            // Require a new approach after a reset, even if a ghost waits beside the breaker.
+            float distanceSquared = (ghost.transform.position - breaker.transform.position).sqrMagnitude;
+            if (distanceSquared > 1.5f * 1.5f) atBreaker.Remove(ghost);
+            else if (distanceSquared <= 1f && atBreaker.Add(ghost) && !activeOutage) StartOutage();
         }
 
         public void HoldReset(float delta)
