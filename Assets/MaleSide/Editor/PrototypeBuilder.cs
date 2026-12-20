@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using MaleSide;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,6 +14,7 @@ using Object = UnityEngine.Object;
 
 namespace MaleSide.Editor
 {
+    [AutoStaticsCleanup]
     public static partial class PrototypeBuilder
     {
         const string Root = "Assets/MaleSide";

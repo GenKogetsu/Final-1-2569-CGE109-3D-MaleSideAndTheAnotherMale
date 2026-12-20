@@ -94,6 +94,7 @@ namespace MaleSide
         void OnDisable()
         {
             holdingReset = false;
+            SetLive(-1);
             if (eventBus) eventBus.Unsubscribe<GameoverEvent>(OnGameOver);
             if (liveFeed) liveFeed.texture = normalFeedTexture;
         }
@@ -136,8 +137,8 @@ namespace MaleSide
             if (phonePresentation) phonePresentation.SetVisible(viewing);
             else Set(phone, viewing);
             SetLive(viewing ? cameraIndex : -1);
-            UpdateCctv(viewing);
             UpdateBreaker(viewing && CurrentCamera.Number == 7);
+            UpdateCctv(viewing);
             if (pursuitLabel) pursuitLabel.text = string.Format(pursuitFormat, phaseEnemy.LocationName.ToUpperInvariant());
 
             if (!working)
@@ -178,15 +179,16 @@ namespace MaleSide
         void UpdateBreaker(bool viewing)
         {
             if (!breakerReset || !blackout) return;
-            bool visible = viewing && (blackout.ActiveOutage || blackout.Progress >= 1);
+            if (viewing && holdingReset) blackout.HoldReset(Time.deltaTime);
+            bool visible = viewing && blackout.ActiveOutage;
             Set(breakerReset.gameObject, visible);
-            if (!visible || !blackout.ActiveOutage) holdingReset = false;
-            if (!visible) return;
-            if (holdingReset) blackout.HoldReset(Time.deltaTime);
+            if (!visible)
+            {
+                holdingReset = false;
+                return;
+            }
             resetGauge.fillAmount = blackout.Progress;
-            resetLabel.text = blackout.ActiveOutage
-                ? $"Reset light   {Mathf.FloorToInt(blackout.Progress * 100)}%"
-                : "Reset light   100%";
+            resetLabel.text = $"Reset light   {Mathf.FloorToInt(blackout.Progress * 100)}%";
         }
 
         void UpdateCctv(bool viewing)
@@ -302,7 +304,7 @@ namespace MaleSide
         void SetLive(int index)
         {
             if (index == liveIndex) return;
-            if (liveIndex >= 0) cameras[liveIndex].View(false);
+            if (liveIndex >= 0 && cameras[liveIndex]) cameras[liveIndex].View(false);
             liveIndex = index;
             if (liveIndex >= 0) cameras[liveIndex].View(true);
         }

@@ -16,10 +16,10 @@ namespace MaleSide
         [ShowNonSerializedField] Step step;
         [ShowNonSerializedField] RouteNode current;
         RouteNode destination;
-        Vector3 previousStop;
+        Vector3 previousStop, travelTarget;
         RouteNode previousNode;
         Transform[] previousCorners;
-        float grace;
+        float grace, retryDelay;
 
         protected override void OnMovementStarted() => audioManager.Play(steps);
 
@@ -27,6 +27,7 @@ namespace MaleSide
         {
             current = origin;
             previousNode = null;
+            retryDelay = 0;
             ResetPosition(origin.PickStop());
             NextCheck = firstDelay;
             step = Step.Waiting;
@@ -34,6 +35,18 @@ namespace MaleSide
 
         public override void Tick(float delta)
         {
+            if (MovementFailed && !ApproachingPlayer &&
+                step is Step.Traveling or Step.Entering or Step.Retreating)
+            {
+                retryDelay -= delta;
+                if (retryDelay > 0) return;
+                // Keep the selected route and stop, even when a node has several possible stops.
+                if (step == Step.Traveling) Go(travelTarget, previousCorners);
+                else if (step == Step.Entering) Go(officeEntry.position);
+                else GoBack(previousStop, previousCorners);
+                retryDelay = MovementFailed ? 1f : 0;
+                return;
+            }
             switch (step)
             {
                 case Step.Waiting:
@@ -50,7 +63,8 @@ namespace MaleSide
                     previousStop = transform.position;
                     previousCorners = link.corners;
                     destination = link.destination;
-                    Go(destination.PickStop(), link.corners);
+                    travelTarget = destination.PickStop();
+                    Go(travelTarget, link.corners);
                     step = Step.Traveling;
                     break;
                 case Step.Traveling:
@@ -65,8 +79,12 @@ namespace MaleSide
                     if (grace > 0) break;
                     if (office.Hidden)
                     {
-                        if (previousNode) GoBack(previousStop, previousCorners);
-                        else Go(current.transform.position - transform.forward * 1.3f);
+                        if (!previousNode)
+                        {
+                            previousStop = current.transform.position - transform.forward * 1.3f;
+                            previousCorners = null;
+                        }
+                        GoBack(previousStop, previousCorners);
                         step = Step.Retreating;
                     }
                     else

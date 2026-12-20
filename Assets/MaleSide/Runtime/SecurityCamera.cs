@@ -54,7 +54,11 @@ namespace MaleSide
             if (nightVision) nightVision.enabled = enabled;
             if (!breakerView) return;
             if (enabled) feed.transform.SetPositionAndRotation(breakerView.position, breakerView.rotation);
-            else feed.transform.localPosition = restFeedPosition;
+            else
+            {
+                feed.transform.localPosition = restFeedPosition;
+                Tick(0);
+            }
         }
 
         void OnDrawGizmos()

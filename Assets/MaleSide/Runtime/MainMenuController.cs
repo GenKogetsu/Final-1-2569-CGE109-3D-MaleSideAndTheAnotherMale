@@ -1,11 +1,13 @@
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace MaleSide
 {
-    public sealed class MainMenuController : MonoBehaviour
+    [AutoStaticsCleanup]
+    public sealed partial class MainMenuController : MonoBehaviour
     {
         [SerializeField] GameObject home;
         [SerializeField] Button newGame, continueGame, settings, quit;

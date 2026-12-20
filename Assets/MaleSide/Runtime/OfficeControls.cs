@@ -17,6 +17,7 @@ namespace MaleSide
         [ShowNonSerializedField] bool phoneOpen, hidden, flashlightOn;
         float yaw, pitch;
         Camera jumpscareCamera;
+        GameObject deskPhone, heldPhone;
         float originalFov, originalNearClip;
         Quaternion jumpscareAim;
         float shakeTime;
@@ -31,6 +32,41 @@ namespace MaleSide
         public bool Hidden => hidden;
         public bool FlashlightOn => flashlightOn;
 
+        void Awake()
+        {
+            deskPhone = GameObject.Find("Telephone");
+            if (!deskPhone) return;
+
+            heldPhone = new GameObject("Held Phone", typeof(Animator));
+            heldPhone.SetActive(false);
+            heldPhone.transform.SetParent(eye, false);
+            heldPhone.transform.localPosition = new Vector3(.21f, -.18f, .39f);
+            var grip = new GameObject("Grip").transform;
+            grip.SetParent(heldPhone.transform, false);
+            var model = Instantiate(deskPhone.transform, grip, false);
+            model.localScale = deskPhone.transform.lossyScale;
+            model.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(-90, 0, -8));
+            foreach (var part in model.GetComponentsInChildren<Transform>())
+                part.gameObject.isStatic = false;
+            foreach (var part in model.GetComponentsInChildren<Renderer>())
+                part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            flashlight.transform.SetParent(grip, false);
+            var emitter = new Vector3(-.02f, .08f, .012f);
+            flashlight.transform.SetLocalPositionAndRotation(emitter,
+                Quaternion.LookRotation(Vector3.forward * 5 - heldPhone.transform.localPosition - emitter));
+            heldPhone.GetComponent<Animator>().runtimeAnimatorController =
+                Resources.Load<RuntimeAnimatorController>("HeldPhone");
+        }
+
+        void SetFlashlight(bool on)
+        {
+            flashlightOn = flashlight.enabled = on;
+            if (!heldPhone) return;
+            deskPhone.SetActive(!on);
+            heldPhone.SetActive(on);
+        }
+
         void OnEnable()
         {
             look.action.Enable();
@@ -42,6 +78,7 @@ namespace MaleSide
 
         void OnDisable()
         {
+            if (flashlightOn && flashlight) SetFlashlight(false);
             RestoreLens();
             look.action.Disable();
             phone.action.Disable();
@@ -149,8 +186,7 @@ namespace MaleSide
         void ToggleFlashlight()
         {
             if (!HasPower()) return;
-            flashlightOn = !flashlightOn;
-            flashlight.enabled = flashlightOn;
+            SetFlashlight(!flashlightOn);
             sideDirector.Audio.PlayFlashlight(flashlightOn);
         }
 
@@ -158,7 +194,7 @@ namespace MaleSide
         {
             if (!sideDirector.Working || hidden || !HasPower()) return;
             phoneOpen = !phoneOpen;
-            flashlightOn = flashlight.enabled = false;
+            SetFlashlight(false);
             sideDirector.Audio.SetPhoneOpen(phoneOpen);
             SyncCursor();
         }
@@ -166,7 +202,8 @@ namespace MaleSide
         public void CloseTools()
         {
             if (phoneOpen) sideDirector.Audio.StopFeed();
-            phoneOpen = flashlightOn = flashlight.enabled = false;
+            phoneOpen = false;
+            SetFlashlight(false);
             SyncCursor();
         }
 
