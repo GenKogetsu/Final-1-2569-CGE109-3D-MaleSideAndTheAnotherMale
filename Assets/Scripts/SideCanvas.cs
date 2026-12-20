@@ -29,14 +29,17 @@ namespace MaleSide
         [SerializeField] Material lowLightMaterial, deathNoiseMaterial, cctvSignalMaterial;
         [SerializeField] CanvasGroup outcomeGroup;
         [SerializeField] Image resultBanner;
+        [SerializeField] TMP_Text lossStats;
         [SerializeField] Sprite completeBanner, lostBanner;
         [SerializeField, Min(.1f)] float resultFadeSeconds = .7f;
-        const float DeathNoiseSeconds = 2f;
+        const float GameOverDelay = 2f;
         Texture normalFeedTexture;
         RenderTexture lowLightFrame, deathNoiseFrame, signalFrame;
         Material signalMaterial;
         EventBus eventBus;
         float gameOverTime = -1;
+        int gameOverBattery;
+        string gameOverClock;
         [Header("UI Text")]
         [SerializeField] string pursuitFormat = "{0}  /  CONTAINMENT LOST";
         [SerializeField] string completeTitle = "Side complete", gameOverTitle = "Game over";
@@ -119,6 +122,8 @@ namespace MaleSide
         void OnGameOver(GameoverEvent notification)
         {
             gameOverTime = Time.unscaledTime;
+            gameOverBattery = sideDirector.BatteryPercent;
+            gameOverClock = sideDirector.Clock;
             if (deathNoise) deathNoise.gameObject.SetActive(true);
         }
 
@@ -130,6 +135,12 @@ namespace MaleSide
             Set(pause, status == SideStatus.Paused);
             Set(pursuit, status == SideStatus.Pursuit);
             UpdateOutcome(status);
+            if (lossStats)
+            {
+                Set(lossStats.gameObject, status == SideStatus.Lost);
+                if (status == SideStatus.Lost)
+                    lossStats.text = $"TIME  {gameOverClock}     BATTERY  {BatteryDisplay.Format(gameOverBattery)}";
+            }
             if (officeHint)
             {
                 officeHint.text = controlsHint;
@@ -273,12 +284,12 @@ namespace MaleSide
 
             if (gameOverTime < 0) OnGameOver(default);
             float elapsed = Time.unscaledTime - gameOverTime;
-            bool showResult = elapsed >= DeathNoiseSeconds;
-            if (deathNoise) deathNoise.gameObject.SetActive(!showResult);
-            if (!showResult) DrawDeathNoise();
+            bool showResult = elapsed >= GameOverDelay;
+            if (deathNoise) Set(deathNoise.gameObject, true);
+            DrawDeathNoise();
             Set(outcome, showResult);
             if (!outcomeGroup) return;
-            outcomeGroup.alpha = Mathf.Clamp01((elapsed - DeathNoiseSeconds) / resultFadeSeconds);
+            outcomeGroup.alpha = Mathf.SmoothStep(0, 1, (elapsed - GameOverDelay) / resultFadeSeconds);
             outcomeGroup.interactable = outcomeGroup.blocksRaycasts = outcomeGroup.alpha >= 1;
         }
 

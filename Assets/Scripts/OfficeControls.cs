@@ -32,6 +32,10 @@ namespace MaleSide
         Quaternion jumpscareAim;
         float shakeTime;
         const float DeskExitDuration = .42f;
+        const float HideDuration = .25f;
+        Vector3 hideStart;
+        float hideElapsed = HideDuration;
+        bool openPhoneAfterDeskExit;
         Vector3 exitStart;
         float exitElapsed;
         int suppressTorchFrame = -1;
@@ -144,11 +148,7 @@ namespace MaleSide
         void Update()
         {
 #if UNITY_EDITOR
-            if (debugWindow)
-            {
-                debugWindow.Tick(this);
-                if (debugWindow.IsOpen) return;
-            }
+            if (debugWindow && debugWindow.Tick(this, pause.action.WasPressedThisFrame())) return;
 #endif
             if (sideDirector.JumpscareThreat) return;
             if (pause.action.WasPressedThisFrame())
@@ -159,12 +159,7 @@ namespace MaleSide
             }
             if (!sideDirector.Working) return;
             if (hide.action.WasPressedThisFrame())
-            {
-                hidden = !hidden;
-                CloseTools();
-                sideDirector.Audio.PlayHide(hidden);
-                SideLog.Info(this, showDebug, nameof(Update), hidden ? "Under desk" : "Seated");
-            }
+                ToggleHide();
             if (phone.action.WasPressedThisFrame()) TogglePhone();
             if (Time.frameCount != suppressTorchFrame && torch.action.WasPressedThisFrame() &&
                 !phoneOpen) ToggleFlashlight();
@@ -176,12 +171,26 @@ namespace MaleSide
                 pitch = Mathf.Clamp(pitch - delta.y, -75, 75);
             }
             var anchor = hidden ? underDesk : seated;
-            var position = Vector3.Lerp(PlayerPosition, anchor.position, 1 - Mathf.Exp(-16 * Time.deltaTime));
+            hideElapsed = Mathf.Min(HideDuration, hideElapsed + Time.deltaTime);
+            var position = Vector3.Lerp(hideStart, anchor.position, Mathf.SmoothStep(0, 1, hideElapsed / HideDuration));
             breathingPhase = Mathf.Repeat(breathingPhase + Time.deltaTime / breathingPeriod, 1);
             float breath = Mathf.Sin(breathingPhase * Mathf.PI * 2);
             breathingOffset = Vector3.up * (breath * breathingHeight);
             eye.position = position + breathingOffset;
             eye.rotation = anchor.rotation * Quaternion.Euler(pitch, yaw, 0);
+
+            if (openPhoneAfterDeskExit && hideElapsed >= HideDuration)
+                TogglePhone();
+        }
+
+        void ToggleHide()
+        {
+            hideStart = PlayerPosition;
+            hideElapsed = 0;
+            hidden = !hidden;
+            CloseTools();
+            sideDirector.Audio.PlayHide(hidden);
+            SideLog.Info(this, showDebug, nameof(Update), hidden ? "Under desk" : "Seated");
         }
 
         void ClearBreathing()
@@ -243,7 +252,19 @@ namespace MaleSide
 
         public void TogglePhone()
         {
-            if (!sideDirector.Working || !HasPower() || hidden) return;
+            if (!sideDirector.Working) return;
+            if (!HasPower())
+            {
+                openPhoneAfterDeskExit = false;
+                return;
+            }
+            if (hidden)
+            {
+                ToggleHide();
+                openPhoneAfterDeskExit = true;
+                return;
+            }
+            if (openPhoneAfterDeskExit && hideElapsed < HideDuration) return;
             if (phonePresentation && !phonePresentation.IsSettled(phoneOpen)) return;
             if (playerAnimator)
             {
@@ -252,6 +273,7 @@ namespace MaleSide
                     || (phoneOpen && state.normalizedTime < 1)) return;
             }
             phoneOpen = !phoneOpen;
+            openPhoneAfterDeskExit = false;
             if (playerAnimator) playerAnimator.SetBool(PhoneOpenParameter, phoneOpen);
             SetFlashlight(false);
             sideDirector.Audio.SetPhoneOpen(phoneOpen);
@@ -260,6 +282,7 @@ namespace MaleSide
 
         public void CloseTools()
         {
+            openPhoneAfterDeskExit = false;
             if (phoneOpen) sideDirector.Audio.StopFeed();
             phoneOpen = false;
             if (playerAnimator) playerAnimator.SetBool(PhoneOpenParameter, false);
@@ -272,6 +295,7 @@ namespace MaleSide
             RestoreLens();
             hidden = false;
             yaw = pitch = 0;
+            hideElapsed = HideDuration;
             ClearBreathing();
             eye.SetPositionAndRotation(seated.position, seated.rotation);
             CloseTools();

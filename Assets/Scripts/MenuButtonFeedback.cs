@@ -14,6 +14,7 @@ namespace MaleSide
         Button button;
         Vector2 origin;
         bool highlighted;
+        float highlightProgress;
         void Awake()
         {
             button = GetComponent<Button>();
@@ -27,8 +28,9 @@ namespace MaleSide
             bool active = button.IsInteractable() && EventSystem.current && EventSystem.current.currentSelectedGameObject == gameObject;
             if (active && !highlighted && audioManager) audioManager.PlayMenuSelect();
             highlighted = active;
-            label.rectTransform.anchoredPosition = Vector2.Lerp(label.rectTransform.anchoredPosition,
-                origin + new Vector2(active ? highlightOffset : 0, 0), 1 - Mathf.Exp(-highlightSpeed * Time.unscaledDeltaTime));
+            highlightProgress = Mathf.MoveTowards(highlightProgress, active ? 1 : 0,
+                highlightSpeed * Time.unscaledDeltaTime / 3f);
+            label.rectTransform.anchoredPosition = origin + Vector2.right * (highlightOffset * Mathf.SmoothStep(0, 1, highlightProgress));
         }
         public void OnPointerEnter(PointerEventData e) => OnPointerMove(e);
 

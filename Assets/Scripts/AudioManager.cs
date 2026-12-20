@@ -15,6 +15,7 @@ namespace MaleSide
         [SerializeField] AudioClip phoneRaise, phoneLower, cameraSwitch, cctvFeed;
         [SerializeField] AudioClip flashlightOn, flashlightOff, hideUnderDesk, leaveDesk;
         [SerializeField] AudioClip batteryLow, batteryCritical, phoneOffline, powerDenied, ductMotor;
+        [SerializeField] AudioClip ventHit;
         [SerializeField] bool showDebug;
         readonly Dictionary<AudioSource, float> mixLevels = new();
         readonly HashSet<AudioSource> active = new();
@@ -53,6 +54,7 @@ namespace MaleSide
         public void PlayCriticalBattery() => Play(batteryCritical, .62f);
         public void PlayOffline() => Play(phoneOffline, .64f);
         public void PlayPowerDenied() => Play(powerDenied, .55f);
+        public void PlayVentHit() => Play(ventHit, 1f);
 
         public void SetPhoneOpen(bool open)
         {

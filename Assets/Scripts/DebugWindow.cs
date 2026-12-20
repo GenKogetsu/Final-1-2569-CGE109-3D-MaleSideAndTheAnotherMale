@@ -38,16 +38,23 @@ namespace MaleSide
         }
 
 #if UNITY_EDITOR
-        public void Tick(OfficeControls office)
+        public bool Tick(OfficeControls office, bool closeRequested)
         {
+            if (IsOpen && closeRequested)
+            {
+                panel.SetActive(false);
+                office.SyncCursor();
+                return true;
+            }
             if (Keyboard.current != null && Keyboard.current.slashKey.wasPressedThisFrame)
             {
                 panel.SetActive(!IsOpen);
                 office.SyncCursor();
             }
-            if (!IsOpen) return;
+            if (!IsOpen) return false;
             timeScale.SetValueWithoutNotify(Time.timeScale);
             timeScaleValue.text = $"{Time.timeScale:0.00}x";
+            return true;
         }
 #endif
 

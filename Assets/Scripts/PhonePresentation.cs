@@ -10,15 +10,22 @@ namespace MaleSide
         [SerializeField] Transform previewModel;
         [SerializeField] Renderer deskPhone;
         Quaternion restRotation;
-        const float RaiseDuration = .45f;
-        const float LowerDuration = .3f;
+        const float RaiseDuration = .225f;
+        const float LowerDuration = .1875f;
         RectTransform phoneFrame;
         static readonly int Open = Animator.StringToHash("Open");
         static readonly int Viewing = Animator.StringToHash("Base Layer.Viewing");
+        static readonly int Closed = Animator.StringToHash("Base Layer.Closed");
         Image screenDimmer;
         float progress;
         bool requested;
         public bool Ready => requested && animator.GetCurrentAnimatorStateInfo(0).fullPathHash == Viewing && !animator.IsInTransition(0);
+
+        public bool IsSettled(bool visible)
+        {
+            return requested == visible && animator.isInitialized && !animator.IsInTransition(0)
+                && animator.GetCurrentAnimatorStateInfo(0).fullPathHash == (visible ? Viewing : Closed);
+        }
 
         void Awake()
         {

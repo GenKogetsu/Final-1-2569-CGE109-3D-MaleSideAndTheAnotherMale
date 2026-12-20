@@ -14,6 +14,7 @@ namespace MaleSide
         [SerializeField] float resetSpeed = 4f;
         [SerializeField] UnityEvent completed = new();
         float elapsed;
+        float resetStart, resetProgress;
         bool pointerHeld, fired;
         public float Progress { get; private set; }
         public UnityEvent Completed => completed;
@@ -24,7 +25,7 @@ namespace MaleSide
         public void OnPointerUp(PointerEventData data)=>Cancel();
         public void OnPointerExit(PointerEventData data)=>Cancel();
         void Cancel(){pointerHeld=false;elapsed=0;fired=false;}
-        void OnDisable(){Cancel();Progress=0;if(fill)fill.anchorMax=new Vector2(0,1);}
+        void OnDisable(){Cancel();Progress=0;resetStart=resetProgress=0;if(fill)fill.anchorMax=new Vector2(0,1);}
         void Update()
         {
             bool selected=EventSystem.current && EventSystem.current.currentSelectedGameObject==gameObject;
@@ -34,7 +35,17 @@ namespace MaleSide
             if(holding && !fired)elapsed+=Time.unscaledDeltaTime;
             if(!holding){elapsed=0;fired=false;}
             float target=holding?Mathf.SmoothStep(0,1,Mathf.Clamp01(elapsed/holdSeconds)):0;
-            Progress=holding?target:Mathf.MoveTowards(Progress,0,Time.unscaledDeltaTime*resetSpeed);
+            if (holding)
+            {
+                Progress = target;
+                resetStart = Progress;
+                resetProgress = 0;
+            }
+            else
+            {
+                resetProgress = Mathf.MoveTowards(resetProgress, 1, Time.unscaledDeltaTime * resetSpeed / Mathf.Max(resetStart, .0001f));
+                Progress = Mathf.SmoothStep(resetStart, 0, resetProgress);
+            }
             if(fill)fill.anchorMax=new Vector2(Progress,1);
             if(!fired && holding && elapsed>=holdSeconds){fired=true;completed.Invoke();}
         }

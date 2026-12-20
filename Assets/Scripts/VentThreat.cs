@@ -5,7 +5,7 @@ namespace MaleSide
 {
     public sealed class VentThreat : Threat
     {
-        enum Step { Waiting, Crawling, AtGate, Retreating, Descending, Entering }
+        enum Step { Waiting, Crawling, AtGate, Descending, Entering }
         [SerializeField] Transform origin, gateA, gateB, officeEntry;
         [SerializeField] Transform[] ductA, ductB, exitA, exitB;
         [SerializeField] VentLocks vents;
@@ -45,7 +45,12 @@ namespace MaleSide
                     break;
                 case Step.Crawling:
                     if (!Advance(delta, .5f)) break;
-                    audioManager.Play(RouteCue);
+                    if (vents.LockedRoute == route)
+                    {
+                        audioManager.PlayVentHit();
+                        ResetThreat();
+                        break;
+                    }
                     grace = reactionWindow;
                     step = Step.AtGate;
                     break;
@@ -53,17 +58,13 @@ namespace MaleSide
                     grace -= delta;
                     if (vents.LockedRoute == route)
                     {
-                        FollowWaypoints(origin.position, Duct, true);
-                        step = Step.Retreating;
+                        audioManager.PlayVentHit();
+                        ResetThreat();
                         break;
                     }
                     if (grace > 0) break;
                     FollowWaypoints(Outlet);
-                    audioManager.Play(RouteCue);
                     step = Step.Descending;
-                    break;
-                case Step.Retreating:
-                    if (Advance(delta, .5f)) ResetThreat();
                     break;
                 case Step.Descending:
                     if (!Advance(delta, .5f, 3)) break;

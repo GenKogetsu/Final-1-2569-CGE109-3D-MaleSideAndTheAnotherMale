@@ -8,9 +8,14 @@ namespace MaleSide
     {
         public static string Format(int percent)
         {
-            if (percent > SideDirector.LowBatteryPercent) return $"{percent}%";
-            bool dim = percent > 0 && percent <= SideDirector.CriticalBatteryPercent && Time.unscaledTime % .8f >= .4f;
-            return dim ? $"<color=#FF505050>{percent}%</color>" : $"<color=#FF5050>{percent}%</color>";
+            if (percent <= 0)
+            {
+                bool dim = Time.unscaledTime % 2f >= 1f;
+                return dim ? "<color=#FF505050>0%</color>" : "<color=#FF5050>0%</color>";
+            }
+            if (percent <= SideDirector.LowBatteryPercent)
+                return $"<color=#F6D44A>{percent}%</color>";
+            return $"<color=#65D66A>{percent}%</color>";
         }
     }
 
