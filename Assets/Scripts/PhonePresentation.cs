@@ -13,19 +13,18 @@ namespace MaleSide
         const float RaiseDuration = .45f;
         const float LowerDuration = .3f;
         RectTransform phoneFrame;
-        CanvasGroup liveFeed;
+        static readonly int Open = Animator.StringToHash("Open");
+        static readonly int Viewing = Animator.StringToHash("Base Layer.Viewing");
         Image screenDimmer;
         float progress;
         bool requested;
-        public bool Ready => requested && progress >= 1;
+        public bool Ready => requested && animator.GetCurrentAnimatorStateInfo(0).fullPathHash == Viewing && !animator.IsInTransition(0);
 
         void Awake()
         {
             if (previewModel) restRotation = previewModel.localRotation;
             phoneFrame = animator.transform.Find("Phone Frame") as RectTransform;
             var border = animator.transform.Find("Phone Frame/Feed Border") as RectTransform;
-            var feed = border ? border.Find("Live Feed") : null;
-            if (feed) feed.TryGetComponent(out liveFeed);
             if (border)
             {
                 screenDimmer = new GameObject("Low Battery Dimmer", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
@@ -40,10 +39,11 @@ namespace MaleSide
                 rect.sizeDelta = border.sizeDelta;
                 rect.anchoredPosition = border.anchoredPosition;
             }
-            animator.enabled = false;
-            ApplyPose();
+            ApplyPreviewPose();
             phoneCanvas.interactable = phoneCanvas.blocksRaycasts = false;
             animator.gameObject.SetActive(true);
+            animator.enabled = true;
+            animator.SetBool(Open, false);
         }
 
         void Update()
@@ -51,33 +51,23 @@ namespace MaleSide
             float target = requested ? 1 : 0;
             float duration = requested ? RaiseDuration : LowerDuration;
             progress = Mathf.MoveTowards(progress, target, Time.deltaTime / duration);
-            ApplyPose();
+            ApplyPreviewPose();
             phoneCanvas.interactable = phoneCanvas.blocksRaycasts = Ready;
         }
 
         public void SetVisible(bool visible, bool lowBattery)
         {
             requested = visible;
+            animator.SetBool(Open, visible);
             if (screenDimmer) screenDimmer.enabled = lowBattery;
         }
 
-        void ApplyPose()
+        void ApplyPreviewPose()
         {
             float lift = Mathf.SmoothStep(0, 1, progress);
             if (deskPhone) deskPhone.enabled = progress <= 0;
             if (previewModel)
                 previewModel.localRotation = Quaternion.Euler(32 * (1 - lift), 0, 0) * restRotation;
-            if (phoneFrame)
-            {
-                var position = phoneFrame.anchoredPosition;
-                position.y = Mathf.Lerp(-1000, 0, lift);
-                phoneFrame.anchoredPosition = position;
-                float scale = Mathf.Lerp(.68f, 1, lift);
-                phoneFrame.localScale = new Vector3(scale, scale, 1);
-                phoneFrame.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(-12, 0, lift));
-            }
-            phoneCanvas.alpha = Mathf.Clamp01(progress / .25f);
-            if (liveFeed) liveFeed.alpha = progress > 0 ? 1 : 0;
         }
     }
 }

@@ -18,7 +18,7 @@ namespace MaleSide
     {
         [UnityEngine.Serialization.FormerlySerializedAs("shift"), SerializeField] SideDirector sideDirector;
         [SerializeField] TMP_Text officeUsage, phoneUsage;
-        [SerializeField] string officeFormat = "USAGE   {0}";
+        [SerializeField] string officeFormat = "USAGE {0}";
         [SerializeField] string phoneFormat = "<size=17>BATTERY   /   USAGE</size>\n<size=23>{0}</size>";
         [SerializeField] string squareSpacingTag = "<mspace=22>";
         [SerializeField] Color filledColor = Color.white;

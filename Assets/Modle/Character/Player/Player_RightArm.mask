@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!319 &31900000
+AvatarMask:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Player_RightArm
+  m_Mask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+  m_Elements:
+  - m_Path: 
+    m_Weight: 0
+  - m_Path: player_Coat
+    m_Weight: 0
+  - m_Path: player_joint
+    m_Weight: 0
+  - m_Path: player_joint/transform12
+    m_Weight: 0
+  - m_Path: player_joint/transform12/pelvis_JNT
+    m_Weight: 0
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT
+    m_Weight: 0
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_L_JNT
+    m_Weight: 0
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_L_JNT/upperarm_L_JNT
+    m_Weight: 0
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_L_JNT/upperarm_L_JNT/lowerarm_L_JNT
+    m_Weight: 0
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_L_JNT/upperarm_L_JNT/lowerarm_L_JNT/hand_L_JNT
+    m_Weight: 0
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_L_JNT/upperarm_L_JNT/lowerarm_L_JNT/hand_L_JNT/fingers_01_L_JNT
+    m_Weight: 0
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_L_JNT/upperarm_L_JNT/lowerarm_L_JNT/hand_L_JNT/fingers_01_L_JNT/fingers_02_L_JNT
+    m_Weight: 0
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_L_JNT/upperarm_L_JNT/lowerarm_L_JNT/hand_L_JNT/fingers_01_L_JNT/fingers_02_L_JNT/joint15
+    m_Weight: 0
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_L_JNT/upperarm_L_JNT/lowerarm_L_JNT/hand_L_JNT/thumb_L_JNT
+    m_Weight: 0
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_L_JNT/upperarm_L_JNT/lowerarm_L_JNT/hand_L_JNT/thumb_L_JNT/joint17
+    m_Weight: 0
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_R_JNT
+    m_Weight: 1
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_R_JNT/upperarm_R_JNT
+    m_Weight: 1
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_R_JNT/upperarm_R_JNT/lowerarm_R_JNT
+    m_Weight: 1
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_R_JNT/upperarm_R_JNT/lowerarm_R_JNT/hand_R_JNT
+    m_Weight: 1
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_R_JNT/upperarm_R_JNT/lowerarm_R_JNT/hand_R_JNT/fingers_01_R_JNT
+    m_Weight: 1
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_R_JNT/upperarm_R_JNT/lowerarm_R_JNT/hand_R_JNT/fingers_01_R_JNT/fingers_02_R_JNT
+    m_Weight: 1
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_R_JNT/upperarm_R_JNT/lowerarm_R_JNT/hand_R_JNT/fingers_01_R_JNT/fingers_02_R_JNT/joint32
+    m_Weight: 1
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_R_JNT/upperarm_R_JNT/lowerarm_R_JNT/hand_R_JNT/thumb_R_JNT
+    m_Weight: 1
+  - m_Path: player_joint/transform12/pelvis_JNT/spine_03_JNT/clavicle_R_JNT/upperarm_R_JNT/lowerarm_R_JNT/hand_R_JNT/thumb_R_JNT/joint34
+    m_Weight: 1

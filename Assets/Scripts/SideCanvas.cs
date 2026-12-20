@@ -165,7 +165,7 @@ namespace MaleSide
             string charge = BatteryDisplay.Format(percent);
             battery.text = sideDirector.BlackoutActive
                 ? $"{charge}   RESET POWER / CAM 07"
-                : $"{batteryText}  {charge}";
+                : $"{batteryText} {charge}";
             if (!viewing) return;
 
             var current = cameras[cameraIndex];

@@ -17,7 +17,10 @@ namespace MaleSide
         [ShowNonSerializedField] bool phoneOpen, hidden, flashlightOn;
         float yaw, pitch;
         Camera jumpscareCamera;
-        GameObject deskPhone, heldPhone;
+        [SerializeField] Animator playerAnimator;
+        [SerializeField] GameObject heldPhone, heldFlashlight;
+        static readonly int PhoneOpenParameter = Animator.StringToHash("PhoneOpen");
+        static readonly int FlashlightParameter = Animator.StringToHash("FlashlightOn");
         float originalFov, originalNearClip;
         Quaternion jumpscareAim;
         float shakeTime;
@@ -38,37 +41,26 @@ namespace MaleSide
 
         void Awake()
         {
-            deskPhone = GameObject.Find("Telephone");
-            if (!deskPhone) return;
-
-            heldPhone = new GameObject("Held Phone", typeof(Animator));
-            heldPhone.SetActive(false);
-            heldPhone.transform.SetParent(eye, false);
-            heldPhone.transform.localPosition = new Vector3(.21f, -.18f, .39f);
-            var grip = new GameObject("Grip").transform;
-            grip.SetParent(heldPhone.transform, false);
-            var model = Instantiate(deskPhone.transform, grip, false);
-            model.localScale = deskPhone.transform.lossyScale;
-            model.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(-90, 0, -8));
-            foreach (var part in model.GetComponentsInChildren<Transform>())
-                part.gameObject.isStatic = false;
-            foreach (var part in model.GetComponentsInChildren<Renderer>())
-                part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-
-            flashlight.transform.SetParent(grip, false);
-            var emitter = new Vector3(-.02f, .08f, .012f);
-            flashlight.transform.SetLocalPositionAndRotation(emitter,
-                Quaternion.LookRotation(Vector3.forward * 5 - heldPhone.transform.localPosition - emitter));
-            heldPhone.GetComponent<Animator>().runtimeAnimatorController =
-                Resources.Load<RuntimeAnimatorController>("HeldPhone");
+            SetFlashlight(false);
+            if (heldPhone) heldPhone.SetActive(false);
+            if (heldFlashlight) heldFlashlight.SetActive(false);
         }
 
         void SetFlashlight(bool on)
         {
             flashlightOn = flashlight.enabled = on;
-            if (!heldPhone) return;
-            deskPhone.SetActive(!on);
-            heldPhone.SetActive(on);
+            if (playerAnimator) playerAnimator.SetBool(FlashlightParameter, on);
+        }
+
+        void SyncPlayerTools()
+        {
+            if (!playerAnimator) return;
+            playerAnimator.SetBool(PhoneOpenParameter, phoneOpen);
+            playerAnimator.SetBool(FlashlightParameter, flashlightOn);
+            if (heldPhone)
+                heldPhone.SetActive(phoneOpen || !playerAnimator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Idle"));
+            if (heldFlashlight)
+                heldFlashlight.SetActive(flashlightOn || !playerAnimator.GetCurrentAnimatorStateInfo(1).IsName("Flashlight.Idle"));
         }
 
         void OnEnable()
@@ -95,6 +87,7 @@ namespace MaleSide
 
         void LateUpdate()
         {
+            SyncPlayerTools();
             var threat = sideDirector.JumpscareThreat;
             if (!threat)
             {
