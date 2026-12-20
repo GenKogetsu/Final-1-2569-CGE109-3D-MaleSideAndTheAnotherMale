@@ -12,14 +12,22 @@ namespace MaleSide
         [SerializeField] AudioSettingsCanvas audioSettings;
         [SerializeField] DebugWindow debugWindow;
         [SerializeField] float sensitivity = .13f;
+        [SerializeField, Min(0)] float breathingHeight = .05f;
+        [SerializeField, Min(.1f)] float breathingPeriod = 1.8f;
         [SerializeField] InputActionReference look, phone, hide, torch, pause;
         [SerializeField] bool showDebug;
         [ShowNonSerializedField] bool phoneOpen, hidden, flashlightOn;
         float yaw, pitch;
+        float breathingPhase;
+        Vector3 breathingOffset;
         Camera jumpscareCamera;
+        PhonePresentation phonePresentation;
         [SerializeField] Animator playerAnimator;
         static readonly int PhoneOpenParameter = Animator.StringToHash("PhoneOpen");
         static readonly int FlashlightParameter = Animator.StringToHash("FlashlightOn");
+        static readonly int PhoneIdle = Animator.StringToHash("Base Layer.Idle");
+        static readonly int PhoneRaised = Animator.StringToHash("Base Layer.Raised");
+        static readonly int FlashlightIdle = Animator.StringToHash("Flashlight.Idle");
         float originalFov, originalNearClip;
         Quaternion jumpscareAim;
         float shakeTime;
@@ -28,18 +36,19 @@ namespace MaleSide
         float exitElapsed;
         int suppressTorchFrame = -1;
 
-        public Vector3 PlayerPosition => eye.position;
+        public Vector3 PlayerPosition => eye.position - breathingOffset;
 #if UNITY_EDITOR
         internal Vector3 DebugAttackPosition => new Vector3(eye.position.x, seated.position.y, eye.position.z) +
             Vector3.ProjectOnPlane(eye.forward, Vector3.up).normalized * 1.1f - Vector3.up * 1.46f;
 #endif
         public bool PhoneOpen => phoneOpen;
         public bool Hidden => hidden;
-        internal bool NeedsDeskExit => hidden || (eye.position - seated.position).sqrMagnitude > .0001f;
+        internal bool NeedsDeskExit => hidden || (PlayerPosition - seated.position).sqrMagnitude > .0001f;
         public bool FlashlightOn => flashlightOn;
 
         void Awake()
         {
+            phonePresentation = FindAnyObjectByType<PhonePresentation>(FindObjectsInactive.Include);
             SetFlashlight(false);
         }
 
@@ -72,6 +81,7 @@ namespace MaleSide
         void OnDisable()
         {
             if (flashlightOn && flashlight) SetFlashlight(false);
+            ClearBreathing();
             RestoreLens();
             look.action.Disable();
             phone.action.Disable();
@@ -166,13 +176,41 @@ namespace MaleSide
                 pitch = Mathf.Clamp(pitch - delta.y, -75, 75);
             }
             var anchor = hidden ? underDesk : seated;
-            eye.position = Vector3.Lerp(eye.position, anchor.position, 1 - Mathf.Exp(-16 * Time.deltaTime));
+            var position = Vector3.Lerp(PlayerPosition, anchor.position, 1 - Mathf.Exp(-16 * Time.deltaTime));
+            breathingPhase = Mathf.Repeat(breathingPhase + Time.deltaTime / breathingPeriod, 1);
+            float breath = Mathf.Sin(breathingPhase * Mathf.PI * 2);
+            breathingOffset = Vector3.up * (breath * breathingHeight);
+            eye.position = position + breathingOffset;
             eye.rotation = anchor.rotation * Quaternion.Euler(pitch, yaw, 0);
+        }
+
+        void ClearBreathing()
+        {
+            if (eye) eye.position -= breathingOffset;
+            breathingOffset = Vector3.zero;
+            breathingPhase = 0;
+        }
+
+        internal void PrepareForJumpscare()
+        {
+            ClearBreathing();
+            ResetPlayerPose();
+        }
+
+        void ResetPlayerPose()
+        {
+            if (!playerAnimator || !playerAnimator.isInitialized) return;
+            playerAnimator.SetBool(PhoneOpenParameter, false);
+            playerAnimator.SetBool(FlashlightParameter, false);
+            playerAnimator.Play(PhoneIdle, 0, 0);
+            playerAnimator.Play(FlashlightIdle, 1, 0);
+            playerAnimator.Update(0);
         }
 
         internal void BeginDeskExit()
         {
             hidden = false;
+            ClearBreathing();
             exitStart = eye.position;
             exitElapsed = 0;
             sideDirector.Audio.PlayHide(false);
@@ -198,7 +236,7 @@ namespace MaleSide
 
         void ToggleFlashlight()
         {
-            if (!HasPower() || hidden) return;
+            if (!sideDirector.Working || phoneOpen || hidden || !HasPower()) return;
             SetFlashlight(!flashlightOn);
             sideDirector.Audio.PlayFlashlight(flashlightOn);
         }
@@ -206,7 +244,15 @@ namespace MaleSide
         public void TogglePhone()
         {
             if (!sideDirector.Working || !HasPower() || hidden) return;
+            if (phonePresentation && !phonePresentation.IsSettled(phoneOpen)) return;
+            if (playerAnimator)
+            {
+                var state = playerAnimator.GetCurrentAnimatorStateInfo(0);
+                if (playerAnimator.IsInTransition(0) || state.fullPathHash != (phoneOpen ? PhoneRaised : PhoneIdle)
+                    || (phoneOpen && state.normalizedTime < 1)) return;
+            }
             phoneOpen = !phoneOpen;
+            if (playerAnimator) playerAnimator.SetBool(PhoneOpenParameter, phoneOpen);
             SetFlashlight(false);
             sideDirector.Audio.SetPhoneOpen(phoneOpen);
             SyncCursor();
@@ -216,6 +262,7 @@ namespace MaleSide
         {
             if (phoneOpen) sideDirector.Audio.StopFeed();
             phoneOpen = false;
+            if (playerAnimator) playerAnimator.SetBool(PhoneOpenParameter, false);
             SetFlashlight(false);
             SyncCursor();
         }
@@ -225,8 +272,10 @@ namespace MaleSide
             RestoreLens();
             hidden = false;
             yaw = pitch = 0;
+            ClearBreathing();
             eye.SetPositionAndRotation(seated.position, seated.rotation);
             CloseTools();
+            ResetPlayerPose();
         }
 
         public void SyncCursor()

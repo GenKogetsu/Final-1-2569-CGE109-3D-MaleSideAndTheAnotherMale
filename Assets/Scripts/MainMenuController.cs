@@ -31,7 +31,7 @@ namespace MaleSide
             ShowHome();
         }
         void Start()=>audioManager.ApplyState(SideStatus.Briefing);
-        public void NewGame()=>PlaySide(1);
+        public void NewGame() { AchievementToast.ResetRun(); PlaySide(1); }
         public void ContinueGame() => PlaySide(HighestUnlocked);
         public void ShowHome()
         {
@@ -50,3 +50,4 @@ namespace MaleSide
         }
     }
 }
+

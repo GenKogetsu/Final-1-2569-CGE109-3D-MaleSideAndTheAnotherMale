@@ -71,7 +71,7 @@ namespace MaleSide.Editor
             var phaseRoute = Group("CAM 09 Presence Route", routes).transform;
             var stages = Marks(phaseRoute, "Phase", P(-.75f, 4, 6.3f), P(.5f, 4, 6.05f),
                 P(1.65f, 4, 5.85f), P(3.55f, 4, 5.55f));
-            var signalController = AssetDatabase.LoadAssetAtPath<AnimatorController>(Root + "/Art/SignalAnimations/The Signal.controller");
+            var signalController = AssetDatabase.LoadAssetAtPath<AnimatorController>(KenneyAnimations + "/Signal/The Signal.controller");
             var phase = Spawn<PhaseThreat>("04 · The Signal", roster, signalController ? signalController : controller, "zombieC", false, 11.7f, 1.62f);
             phase.transform.position = stages[0].position;
             Write(phase, ("phaseStops", stages), ("target", Mark("Pursuit Target", phaseRoute, P(7, 4, -4.0f))),
@@ -129,7 +129,7 @@ namespace MaleSide.Editor
         static T Spawn<T>(string name, Transform roster, AnimatorController controller, string skin,
             bool crawl, float interval, float speed) where T : Threat
         {
-            const string modelPath = Root + "/Art/Kenney/characterMedium.fbx";
+            const string modelPath = KenneyAssets + "/characterMedium.fbx";
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
             var root = Group(name, roster);
             var avatar = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
@@ -142,7 +142,7 @@ namespace MaleSide.Editor
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             var material = MaterialAsset(skin, Color.white);
-            material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Art/Kenney/" + skin + ".png");
+            material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(KenneyAssets + "/" + skin + ".png");
             EditorUtility.SetDirty(material);
             foreach (var renderer in avatar.GetComponentsInChildren<SkinnedMeshRenderer>())
                 renderer.sharedMaterials = Enumerable.Repeat(material, renderer.sharedMaterials.Length).ToArray();
@@ -154,9 +154,9 @@ namespace MaleSide.Editor
 
         static AnimatorController BuildAnimator(bool crawl = false)
         {
-            string path = Root + (crawl ? "/Art/Crawler.controller" : "/Art/Doppelganger.controller");
+            string path = KenneyAnimations + (crawl ? "/Crawler.controller" : "/Doppelganger.controller");
             var existing = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
-            if (!AssetDatabase.LoadAssetAtPath<AnimationClip>(Root + "/Art/Run.anim"))
+            if (!AssetDatabase.LoadAssetAtPath<AnimationClip>(KenneyAnimations + "/Run.anim"))
             {
                 RigModel("characterMedium", false);
                 RigModel("idle", true);
@@ -191,7 +191,7 @@ namespace MaleSide.Editor
         static AnimationClip MakeMotionClip(AnimationClip idle, AnimationClip run, bool crawl)
         {
             var label = crawl ? "Crawl" : "Walk";
-            var path = Root + "/Art/" + label + ".anim";
+            var path = KenneyAnimations + "/" + label + ".anim";
             var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
             if (clip) return clip;
             clip = UnityEngine.Object.Instantiate(run);
@@ -233,7 +233,7 @@ namespace MaleSide.Editor
 
         static void RigModel(string file, bool withAnimation)
         {
-            string path = Root + "/Art/Kenney/" + file + ".fbx";
+            string path = KenneyAssets + "/" + file + ".fbx";
             var importer = (ModelImporter)AssetImporter.GetAtPath(path);
             importer.importAnimation = withAnimation;
             importer.animationType = ModelImporterAnimationType.Human;
@@ -244,10 +244,10 @@ namespace MaleSide.Editor
 
         static AnimationClip LoopClip(string source, string name)
         {
-            string output = Root + "/Art/" + name + ".anim";
+            string output = KenneyAnimations + "/" + name + ".anim";
             var target = AssetDatabase.LoadAssetAtPath<AnimationClip>(output);
             if (target) return target;
-            string input = Root + "/Art/Kenney/" + source + ".fbx";
+            string input = KenneyAssets + "/" + source + ".fbx";
             var original = AssetDatabase.LoadAllAssetsAtPath(input).OfType<AnimationClip>()
                 .Where(clip => !clip.name.StartsWith("__preview__", StringComparison.Ordinal))
                 .OrderByDescending(clip => clip.length).First();

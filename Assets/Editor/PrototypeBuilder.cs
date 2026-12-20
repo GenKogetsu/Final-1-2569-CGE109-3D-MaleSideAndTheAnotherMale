@@ -17,8 +17,13 @@ namespace MaleSide.Editor
     [AutoStaticsCleanup]
     public static partial class PrototypeBuilder
     {
-        const string Root = "Assets/MaleSide";
-        const string ScenePath = Root + "/Scenes/Male Side - Prototype.unity";
+        const string PrototypeMaterials = "Assets/Material/Prototype";
+        const string KenneyAssets = "Assets/Modle/Character/Kenney";
+        const string KenneyAnimations = KenneyAssets + "/Animations";
+        const string GameplaySettings = "Assets/Settings/Gameplay";
+        const string InputAssets = "Assets/Settings/Input";
+        const string RenderTextures = "Assets/UI/RenderTextures";
+        const string ScenePath = "Assets/Scenes/Male Side - Prototype.unity";
         static Material floor, wall, wood, metal, ink, teal, amber;
         static Transform level, routes;
         static SideDirector sideDirector;
@@ -40,8 +45,6 @@ namespace MaleSide.Editor
                 if (SceneManager.GetSceneAt(i).isDirty) throw new InvalidOperationException("Save existing scene changes first.");
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var art = new DirectoryInfo(Root + "/Art");
-            art.Create();
             floor = MaterialAsset("Concrete", new Color(.20f, .25f, .28f));
             wall = MaterialAsset("Wall Paint", new Color(.54f, .60f, .62f));
             wood = MaterialAsset("Laminate", new Color(.35f, .21f, .13f));
@@ -56,7 +59,7 @@ namespace MaleSide.Editor
 
             var systems = Group("Side Systems").transform;
             sideDirector = Group("Side Director", systems).AddComponent<SideDirector>();
-            var tuning = Asset<SideTuning>(Root + "/Art/Side Tuning.asset");
+            var tuning = Asset<SideTuning>(GameplaySettings + "/Side Tuning.asset");
             audioManager = Group("AudioManager", systems).AddComponent<AudioManager>();
             SetupMixer();
             BuildSoundscape();
@@ -66,11 +69,11 @@ namespace MaleSide.Editor
                 ("lockDuration", 2f),
                 ("latch", Sound("Duct latch", level, P(10.8f, 5, -4), "Duct Latch.wav", .70f)));
 
-            var texture = AssetDatabase.LoadAssetAtPath<RenderTexture>(Root + "/Art/CCTV Feed.renderTexture");
+            var texture = AssetDatabase.LoadAssetAtPath<RenderTexture>(RenderTextures + "/CCTV Feed.renderTexture");
             if (!texture)
             {
                 texture = new RenderTexture(960, 540, 24) { name = "CCTV Feed", antiAliasing = 1 };
-                AssetDatabase.CreateAsset(texture, Root + "/Art/CCTV Feed.renderTexture");
+                AssetDatabase.CreateAsset(texture, RenderTextures + "/CCTV Feed.renderTexture");
             }
             var cameras = BuildCameras(texture);
             var threats = BuildEnemies();
@@ -114,7 +117,7 @@ namespace MaleSide.Editor
 
         static InputActionReference[] CreateBindings()
         {
-            const string path = Root + "/Art/Office Controls.inputactions";
+            const string path = InputAssets + "/Office Controls.inputactions";
             var asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(path);
             if (!asset)
             {
@@ -135,7 +138,7 @@ namespace MaleSide.Editor
 
             return new[] { "Look", "Phone", "Hide", "Flashlight", "Pause" }.Select(name =>
             {
-                string referencePath = Root + "/Art/Input " + name + ".asset";
+                string referencePath = InputAssets + "/Input " + name + ".asset";
                 var reference = AssetDatabase.LoadAssetAtPath<InputActionReference>(referencePath);
                 if (reference) return reference;
                 reference = InputActionReference.Create(asset.FindAction(name, true));
@@ -187,7 +190,7 @@ namespace MaleSide.Editor
         static void SetupMixer()
         {
             const string source = "Assets/Resources/KogetsuLibrary-main/Runtime/Systems/Audio/BasicAudioMixer.mixer";
-            const string destination = Root + "/Audio/Side Mixer.mixer";
+            const string destination = "Assets/Audio/Side Mixer.mixer";
             if (!File.Exists(destination)) AssetDatabase.CopyAsset(source, destination);
             var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(destination);
             effects = mixer.FindMatchingGroups("SFX").First(group => group.name == "SFX");
@@ -214,7 +217,7 @@ namespace MaleSide.Editor
 
         static AudioClip Clip(string name)
         {
-            string path = Root + "/Audio/Day Side/" + name;
+            string path = "Assets/Audio/Day Side/" + name;
             var audioClip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
             if (!audioClip) throw new FileNotFoundException("Missing authored audio clip", path);
             return audioClip;
@@ -262,7 +265,7 @@ namespace MaleSide.Editor
 
         static Material MaterialAsset(string name, Color color, float smooth = .15f, float emissive = 0)
         {
-            string path = Root + "/Art/" + name + ".mat";
+            string path = PrototypeMaterials + "/" + name + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material) return material;
             material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = color };

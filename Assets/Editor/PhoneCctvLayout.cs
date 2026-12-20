@@ -10,8 +10,8 @@ namespace MaleSide.Editor
     public static class PhoneCctvLayout
     {
         const string ScenePath = "Assets/Scenes/GamePlay.unity";
-        const string ModelPath = "Assets/Prefab/PainModel1/Telephone/Telephone.fbx";
-        const string PreviewPath = "Assets/MaleSide/Art/Telephone Preview.renderTexture";
+        const string ModelPath = "Assets/Modle/PainModel1/Telephone/Telephone.fbx";
+        const string PreviewPath = "Assets/UI/RenderTextures/Telephone Preview.renderTexture";
         const int PreviewLayer = 30;
 
         [MenuItem("Male Side/Use Telephone for CCTV")]

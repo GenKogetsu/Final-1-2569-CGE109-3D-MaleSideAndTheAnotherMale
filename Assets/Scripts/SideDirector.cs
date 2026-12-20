@@ -28,6 +28,7 @@ namespace MaleSide
         [SerializeField] VentLocks vents;
         [SerializeField] AudioManager audioManager;
         [SerializeField] BlackoutController blackout;
+        [SerializeField] AchievementToast achievementToast;
         [SerializeField] bool showDebug;
         [ShowNonSerializedField] float elapsed;
         [ShowNonSerializedField] SideStatus status;
@@ -181,6 +182,7 @@ namespace MaleSide
             jumpscareRemaining = duration;
             LossReason = reason;
             office.CloseTools();
+            office.PrepareForJumpscare();
             if (office.NeedsDeskExit)
             {
                 SetStatus(SideStatus.LeavingDesk);
@@ -200,6 +202,7 @@ namespace MaleSide
                 SetStatus(SideStatus.Jumpscare);
                 jumpscareThreat.PlayJumpscare();
             }
+            if (achievementToast) achievementToast.RecordDeath();
             EventBus.Instance.Publish(new PlayerKilledEvent(jumpscareThreat, LossReason));
             if (!animate) FinishLoss();
         }
@@ -306,3 +309,4 @@ namespace MaleSide
         }
     }
 }
+
