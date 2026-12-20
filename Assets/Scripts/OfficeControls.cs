@@ -18,7 +18,6 @@ namespace MaleSide
         float yaw, pitch;
         Camera jumpscareCamera;
         [SerializeField] Animator playerAnimator;
-        [SerializeField] GameObject heldPhone, heldFlashlight;
         static readonly int PhoneOpenParameter = Animator.StringToHash("PhoneOpen");
         static readonly int FlashlightParameter = Animator.StringToHash("FlashlightOn");
         float originalFov, originalNearClip;
@@ -42,13 +41,12 @@ namespace MaleSide
         void Awake()
         {
             SetFlashlight(false);
-            if (heldPhone) heldPhone.SetActive(false);
-            if (heldFlashlight) heldFlashlight.SetActive(false);
         }
 
         void SetFlashlight(bool on)
         {
-            flashlightOn = flashlight.enabled = on;
+            flashlightOn = on;
+            flashlight.enabled = on && !playerAnimator;
             if (playerAnimator) playerAnimator.SetBool(FlashlightParameter, on);
         }
 
@@ -57,10 +55,9 @@ namespace MaleSide
             if (!playerAnimator) return;
             playerAnimator.SetBool(PhoneOpenParameter, phoneOpen);
             playerAnimator.SetBool(FlashlightParameter, flashlightOn);
-            if (heldPhone)
-                heldPhone.SetActive(phoneOpen || !playerAnimator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Idle"));
-            if (heldFlashlight)
-                heldFlashlight.SetActive(flashlightOn || !playerAnimator.GetCurrentAnimatorStateInfo(1).IsName("Flashlight.Idle"));
+            var state = playerAnimator.GetCurrentAnimatorStateInfo(1);
+            flashlight.enabled = flashlightOn && state.IsName("Flashlight.Raised")
+                && state.normalizedTime >= .95f && !playerAnimator.IsInTransition(1);
         }
 
         void OnEnable()
