@@ -27,6 +27,14 @@ namespace MaleSide
 
         public bool TryMoveTo(Vector3 position) => SetRoute(position, null);
 
+        // The baked duct mesh connects some ceiling segments only via the rooms below.
+        // Keep the agent stationary while the transform follows the authored duct centerline.
+        public void BeginDuctCrawl()
+        {
+            Stop();
+            Agent.updatePosition = false;
+        }
+
         public void Stop()
         {
             FinishDuctTraversal();
@@ -128,6 +136,7 @@ namespace MaleSide
             legs.Clear(); traveling = false; PathFailed = false;
             if (!NavMesh.SamplePosition(position, out var hit, sampleDistance, Filter)) return Fail();
             if (!Agent.Warp(hit.position)) return Fail();
+            if (traverseDuctLinks) Agent.updatePosition = true;
             Agent.ResetPath(); Agent.isStopped = true;
             return true;
         }

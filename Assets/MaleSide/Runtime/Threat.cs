@@ -33,7 +33,7 @@ namespace MaleSide
         readonly Queue<Vector3> path = new();
         GhostNavigation navigation;
         bool commanded;
-        GhostNavigation Navigation => navigation ? navigation : navigation = GetComponent<GhostNavigation>();
+        protected GhostNavigation Navigation => navigation ? navigation : navigation = GetComponent<GhostNavigation>();
         static readonly int Motion = Animator.StringToHash("Motion");
         public abstract void ResetThreat();
         public string DisplayName => name.Split('·')[^1].Split(" - ")[0].Trim().Replace('_', ' ');
@@ -63,7 +63,7 @@ namespace MaleSide
             int hash = Animator.StringToHash("Base Layer." + state);
             if (animator.HasState(0, hash)) animator.Play(hash, 0, 0);
         }
-        protected bool Moving => Navigation ? Navigation.Moving : path.Count > 0;
+        protected bool Moving => path.Count > 0 || (Navigation && Navigation.Moving);
         protected bool MovementFailed => Navigation && Navigation.PathFailed;
         protected virtual void OnMovementStarted() { }
 
@@ -188,15 +188,16 @@ namespace MaleSide
             if (PlanMovement(destination, corners)) OnMovementStarted();
         }
 
-        protected void GoBack(Vector3 destination, Transform[] corners)
-        {
-            if (PlanMovement(destination, corners, true)) OnMovementStarted();
-        }
-
         // Planning is silent so pursuit can change state before playing its start cue.
         protected bool PlanMovement(Vector3 destination, Transform[] corners = null, bool reverse = false)
         {
             if (Navigation) return Navigation.SetRoute(destination, corners, reverse);
+            FollowWaypoints(destination, corners, reverse);
+            return true;
+        }
+
+        protected void FollowWaypoints(Vector3 destination, Transform[] corners = null, bool reverse = false)
+        {
             path.Clear();
             if (corners != null)
             {
@@ -208,20 +209,19 @@ namespace MaleSide
                 else foreach (var corner in corners) if (corner) path.Enqueue(corner.position);
             }
             path.Enqueue(destination);
-            return true;
         }
 
         protected bool Advance(float delta, float motion = .5f, float speedMultiplier = 1)
         {
             effectiveSpeed = sideDirector.Tuning.Speed(baseSpeed, sideDirector.Hour, sideDirector.Side) * speedMultiplier;
-            if (Navigation)
+            if (path.Count == 0 && Navigation)
             {
                 bool arrived = Navigation.Advance(effectiveSpeed);
                 if (animator) animator.SetFloat(Motion, Navigation.Moving ? motion : 0);
                 return arrived;
             }
             var remaining = effectiveSpeed * delta;
-            while (Moving)
+            while (path.Count > 0)
             {
                 var target = path.Peek();
                 var displacement = target - transform.position;

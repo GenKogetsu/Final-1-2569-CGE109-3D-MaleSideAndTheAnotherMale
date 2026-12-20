@@ -72863,7 +72863,7 @@ MonoBehaviour:
   office: {fileID: 1951934538}
   audioManager: {fileID: 1633341052}
   latch: {fileID: 2094510594}
-  lockDuration: 2
+  lockDuration: 1
   showDebug: 0
 --- !u!4 &1094745524
 Transform:
@@ -75841,7 +75841,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.BlackoutController
   breaker: {fileID: 1093242516}
-  resetSeconds: 4
+  resetSeconds: 1.5
   buildingLights:
   - {fileID: 1754665972}
   - {fileID: 827378431}
@@ -115294,7 +115294,7 @@ MonoBehaviour:
   menuMusic: {fileID: 1854310679}
   officeAmbience: {fileID: 997847120}
   lossSting: {fileID: 751072984}
-  menuSelect: {fileID: 0}
+  menuSelect: {fileID: 8300000, guid: ff12bb1d3e464fac9bedcc444e038324, type: 3}
   menuConfirm: {fileID: 8300000, guid: d74cc2230e204948ab88d5ec2289d26c, type: 3}
   sideComplete: {fileID: 8300000, guid: 83b9c5c0e4a34d1080771a2db29b9485, type: 3}
   phoneRaise: {fileID: 8300000, guid: b97238861cbe4161ba54ae4694bd20ac, type: 3}

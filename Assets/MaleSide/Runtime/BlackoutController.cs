@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using NaughtyAttributes;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -28,7 +27,6 @@ namespace MaleSide
         MaterialPropertyBlock dark;
         Light flickering;
         float nextFlicker, flickerRemaining;
-        readonly HashSet<Threat> atBreaker = new();
 
         public bool ActiveOutage => activeOutage;
         public RouteNode Breaker => breaker;
@@ -36,17 +34,7 @@ namespace MaleSide
         public void ResetForSide()
         {
             Restore();
-            atBreaker.Clear();
             Progress = 0;
-        }
-
-        public void CheckSabotage(Threat ghost)
-        {
-            if (!breaker) return;
-            // Require a new approach after a reset, even if a ghost waits beside the breaker.
-            float distanceSquared = (ghost.transform.position - breaker.transform.position).sqrMagnitude;
-            if (distanceSquared > 1.5f * 1.5f) atBreaker.Remove(ghost);
-            else if (distanceSquared <= 1f && atBreaker.Add(ghost) && !activeOutage) StartOutage();
         }
 
         public void HoldReset(float delta)
@@ -84,7 +72,7 @@ namespace MaleSide
             flickerRemaining = Random.Range(.12f, .32f);
         }
 
-        void StartOutage()
+        internal void StartOutage()
         {
             if (activeOutage) return;
             activeOutage = true;

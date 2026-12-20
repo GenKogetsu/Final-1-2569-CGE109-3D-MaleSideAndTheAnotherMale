@@ -19,9 +19,9 @@ MonoBehaviour:
   sideSpeedIncrease: 0.07
   hourlyRollBonus: 0.025
   sideRollBonus: 0.035
-  maxBreakerDetourChance: 0.4
-  batteryCapacity: 116
+  maxBreakerDetourChance: 0.15
+  batteryCapacity: 150
   standbyDrain: 0.1
   cctvExtraDrain: 0.26
   flashlightExtraDrain: 0.12
-  shockCost: 2
+  shockCost: 1

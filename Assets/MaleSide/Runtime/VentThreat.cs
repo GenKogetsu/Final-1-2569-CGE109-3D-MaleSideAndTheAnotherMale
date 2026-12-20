@@ -5,7 +5,7 @@ namespace MaleSide
 {
     public sealed class VentThreat : Threat
     {
-        enum Step { Waiting, Crawling, AtGate, Retreating, Entering }
+        enum Step { Waiting, Crawling, AtGate, Retreating, Descending, Entering }
         [SerializeField] Transform origin, gateA, gateB, officeEntry;
         [SerializeField] Transform[] ductA, ductB, exitA, exitB;
         [SerializeField] VentLocks vents;
@@ -17,6 +17,8 @@ namespace MaleSide
         float grace;
 
         AudioSource RouteCue => route == 0 ? cueA : cueB;
+        Transform[] Duct => route == 0 ? ductA : ductB;
+        Vector3 Outlet => route == 0 ? gateA.position : gateB.position;
 
         public override void ResetThreat()
         {
@@ -33,12 +35,15 @@ namespace MaleSide
                 case Step.Waiting:
                     if (!ShouldAct(delta)) break;
                     route = Random.Range(0, 2);
-                    if (!PlanMovement(route == 0 ? gateA.position : gateB.position, route == 0 ? ductA : ductB)) { ResetThreat(); break; }
+                    if (Navigation) Navigation.BeginDuctCrawl();
+                    // Gate markers are on the room floor. Wait directly above the chosen shaft.
+                    var top = Outlet;
+                    top.y = Duct.Length > 0 ? Duct[^1].position.y : origin.position.y;
+                    FollowWaypoints(top, Duct);
                     audioManager.Play(RouteCue);
                     step = Step.Crawling;
                     break;
                 case Step.Crawling:
-                    if (MovementFailed) { ResetThreat(); break; }
                     if (!Advance(delta, .5f)) break;
                     audioManager.Play(RouteCue);
                     grace = reactionWindow;
@@ -48,21 +53,26 @@ namespace MaleSide
                     grace -= delta;
                     if (vents.LockedRoute == route)
                     {
-                        if (!PlanMovement(origin.position, route == 0 ? ductA : ductB, true)) { ResetThreat(); break; }
+                        FollowWaypoints(origin.position, Duct, true);
                         step = Step.Retreating;
                         break;
                     }
                     if (grace > 0) break;
-                    if (!PlanMovement(officeEntry.position, route == 0 ? exitA : exitB)) { ResetThreat(); break; }
+                    FollowWaypoints(Outlet);
                     audioManager.Play(RouteCue);
-                    step = Step.Entering;
+                    step = Step.Descending;
                     break;
                 case Step.Retreating:
-                    if (MovementFailed || Advance(delta, .5f)) ResetThreat();
+                    if (Advance(delta, .5f)) ResetThreat();
+                    break;
+                case Step.Descending:
+                    if (!Advance(delta, .5f, 3)) break;
+                    if (Navigation) Navigation.ResetPosition(Outlet);
+                    Go(officeEntry.position, route == 0 ? exitA : exitB);
+                    step = Step.Entering;
                     break;
                 case Step.Entering:
-                    if (!ApproachingPlayer && MovementFailed) { ResetThreat(); break; }
-                    if (ApproachingPlayer || Advance(delta, .5f))
+                    if (ApproachingPlayer || MovementFailed || Advance(delta, .5f))
                         AttackPlayer(delta, route == 0 ? $"{DisplayName} entered through the front duct." : $"{DisplayName} entered through the recording room side duct.");
                     break;
             }

@@ -54,6 +54,10 @@ namespace MaleSide
             if (!Working || !blackout || blackout.ActiveOutage || !blackout.Breaker) return null;
             return Random.value < tuning.BreakerDetourChance(Side) ? blackout.Breaker : null;
         }
+        internal void CompleteBreakerDetour(RouteNode node)
+        {
+            if (Working && blackout && node && node == blackout.Breaker) blackout.StartOutage();
+        }
         public bool Working => status == SideStatus.Working;
         public bool Simulating => Working || status == SideStatus.Pursuit;
         bool AttackInProgress => status is SideStatus.LeavingDesk or SideStatus.Jumpscare;
@@ -250,7 +254,6 @@ namespace MaleSide
             {
                 if (!Simulating) break;
                 if (Working || threat is PhaseThreat) threat.Simulate(delta);
-                if (Working && blackout) blackout.CheckSabotage(threat);
             }
         }
 
