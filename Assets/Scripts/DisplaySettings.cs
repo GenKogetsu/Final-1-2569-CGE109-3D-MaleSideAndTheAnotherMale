@@ -11,114 +11,76 @@ namespace MaleSide
     public sealed class DisplaySettings : MonoBehaviour
     {
         const string Key = "MaleSide.Display.";
-        static readonly int[] Limits = { -1, 30, 45, 60, 75, 90, 120, 144, 165, 180, 240, 360 };
+        int[] limits;
         static readonly FullScreenMode[] Modes = { FullScreenMode.ExclusiveFullScreen, FullScreenMode.Windowed, FullScreenMode.FullScreenWindow };
         static readonly string[] ModeNames = { "FULLSCREEN", "WINDOWED", "BORDERLESS" };
         static readonly string[] Levels = { "NATIVE AA", "QUALITY", "BALANCED", "PERFORMANCE", "ULTRA PERFORMANCE" };
         readonly List<string> ids = new() { "unity.auto" };
         readonly List<string> names = new() { "OFF" };
-        readonly Button[] rows = new Button[6];
-        readonly TMP_Text[] values = new TMP_Text[6];
+        [SerializeField] Button[] rows = new Button[4];
+        [SerializeField] TMP_Text[] values = new TMP_Text[4];
         Vector2Int[] sizes;
-        RectTransform main, root;
+        [SerializeField] RectTransform main;
+        [UnityEngine.Serialization.FormerlySerializedAs("apply"), SerializeField] Button applySetting;
+        RectTransform root;
+        [SerializeField] SettingsDropdown resolutionDropdown;
+        [SerializeField] SettingsDropdown fpsDropdown;
+        [SerializeField] GameObject backConfirmation;
+        [SerializeField] Button saveAndBack, discardAndBack, cancelBack;
+        bool pending;
+        internal bool HasPendingChanges => pending || (HasOtherPendingChanges?.Invoke() ?? false);
+        internal System.Func<bool> HasOtherPendingChanges;
+        internal System.Action ApplyOtherSettings, RevertOtherSettings;
+        [SerializeField] Button[] previous = new Button[4];
+        Vector3 originalScale;
         float fit;
-        TMP_FontAsset font;
         int mode, size, limit, method, level;
         bool sync;
         UniversalRenderPipelineAsset asset;
         UniversalRenderPipeline pipeline;
 
-        public void Init(Button back)
+        internal void Initialize()
         {
-            main = (RectTransform)back.transform.parent;
+                        var resolutions = resolutionDropdown.Initialize(index => { size = index; pending = true; });
+            var frameRates = fpsDropdown.Initialize(index => { limit = index; pending = true; });
+            sizes = resolutions.Select(ParseResolution).ToArray();
+            limits = frameRates.Select(text => int.TryParse(text, out int fps) && fps > 0 ? fps : -1).ToArray();
             root = (RectTransform)main.parent;
-            font = back.GetComponentInChildren<TMP_Text>(true).font;
-            // The original controls are anchored to the left edge of the settings panel.
-            var page = new GameObject("Display Settings", typeof(RectTransform)).GetComponent<RectTransform>();
-            page.SetParent(main, false);
-            page.sizeDelta = main.sizeDelta;
-            page.anchorMin = page.anchorMax = page.pivot = new Vector2(1, .5f);
-            main.sizeDelta += Vector2.right * page.sizeDelta.x;
-            var rule = (RectTransform)main.Find("Rule");
-            rule.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, main.rect.width);
-            var header = Instantiate(main.Find("Camera Header").GetComponent<TMP_Text>(), page, false);
-            header.name = "Display Header";
-            header.text = "DISPLAY";
-            Layout();
-            string[] labels = { "DISPLAY MODE", "RESOLUTION", "V-SYNC", "FPS LIMIT", "UPSCALER", "QUALITY" };
+            originalScale = main.localScale;
             for (int i = 0; i < rows.Length; i++)
             {
                 int index = i;
-                float y = 180 - i * 75;
-                TextAt(page, labels[i], -155, y, 195, 18).alignment = TextAlignmentOptions.Left;
-                rows[i] = MakeButton(page, ">", 228, y, 46, 44);
-                var prev = MakeButton(page, "<", -38, y, 46, 44);
-                values[i] = TextAt(page, "", 95, y, 210, 17);
-                values[i].color = new Color32(226,143,130,255);
                 rows[i].onClick.AddListener(() => Change(index, 1));
-                prev.onClick.AddListener(() => Change(index, -1));
-                previous[i] = prev;
+                previous[i].onClick.AddListener(() => Change(index, -1));
             }
-            var apply = Instantiate(back, page, false);
-            apply.name = "Apply Display";
-            apply.GetComponentInChildren<TMP_Text>(true).text = "APPLY DISPLAY";
-            apply.onClick = new Button.ButtonClickedEvent();
-            apply.onClick.AddListener(() => Apply(true));
+            saveAndBack.onClick.AddListener(() => { ApplySetting(true); ApplyOtherSettings?.Invoke(); backConfirmation.SetActive(false); CloseRequested?.Invoke(); });
+            discardAndBack.onClick.AddListener(() => { RevertPending(); RevertOtherSettings?.Invoke(); backConfirmation.SetActive(false); CloseRequested?.Invoke(); });
+            cancelBack.onClick.AddListener(() => backConfirmation.SetActive(false));
+            backConfirmation.SetActive(false);
+            applySetting.onClick.AddListener(() => { ApplySetting(true); ApplyOtherSettings?.Invoke(); });
+            Read();
+            ApplySetting(false);
+        }
+
+        internal System.Action CloseRequested;
+        internal bool ConfirmBack()
+        {
+            if (resolutionDropdown.Dismiss() || fpsDropdown.Dismiss()) return true;
+            if (!HasPendingChanges) return false;
+            backConfirmation.SetActive(true);
+            return true;
         }
 
         void Layout()
         {
-            float scale = Mathf.Min(1, root.rect.width / 1220f, root.rect.height / 720f);
+            float scale = Mathf.Min(1, root.rect.width / (main.rect.width + 80), root.rect.height / 720f);
             if (scale <= 0 || Mathf.Approximately(fit, scale)) return;
             fit = scale;
-            main.localScale = Vector3.one * fit;
+            main.localScale = originalScale * fit;
         }
 
-        readonly Button[] previous = new Button[6];
-
-        TMP_Text TextAt(RectTransform parent, string text, float x, float y, float width, float points)
-        {
-            var t = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            t.rectTransform.SetParent(parent, false);
-            t.rectTransform.anchoredPosition = new Vector2(x,y);
-            t.rectTransform.sizeDelta = new Vector2(width, 42);
-            t.font = font;
-            t.text = text;
-            t.color = new Color32(236,230,218,255);
-            t.fontSize = t.fontSizeMax = points;
-            t.fontSizeMin = 12;
-            t.enableAutoSizing = true;
-            t.alignment = TextAlignmentOptions.Center;
-            t.raycastTarget = false;
-            return t;
-        }
-
-        Button MakeButton(RectTransform parent, string title, float x, float y, float width, float height)
-        {
-            var r = new GameObject(title, typeof(RectTransform), typeof(Image), typeof(Button)).GetComponent<RectTransform>();
-            r.SetParent(parent, false);
-            r.sizeDelta = new Vector2(width,height);
-            r.anchoredPosition = new Vector2(x,y);
-            var b = r.GetComponent<Button>();
-            b.targetGraphic = r.GetComponent<Image>();
-            var colors = b.colors;
-            colors.normalColor = new Color(.42f,.105f,.13f);
-            colors.highlightedColor = colors.selectedColor = new Color(.78f,.18f,.12f);
-            colors.pressedColor = new Color(.58f,.12f,.14f);
-            colors.disabledColor = new Color(.15f,.09f,.1f);
-            b.colors = colors;
-            TextAt(r,title,0,0,width-6,20);
-            return b;
-        }
-
-        void Start()
-        {
-            Read();
-            Apply(false);
-        }
-
-        // URP creates its runtime upscalers when the first camera starts rendering.
-        void Update()
+        // The canvas keeps saved graphics settings active even while this panel is hidden.
+        internal void Tick()
         {
             Layout();
             var current = RenderPipelineManager.currentPipeline as UniversalRenderPipeline;
@@ -165,18 +127,28 @@ namespace MaleSide
             return true;
         }
 
+        static Vector2Int ParseResolution(string text)
+        {
+            var parts = text.Split('x', 'X', '×');
+            if (parts.Length == 2 && int.TryParse(parts[0], out int width) &&
+                int.TryParse(parts[1], out int height) && width > 0 && height > 0)
+                return new Vector2Int(width, height);
+            return new Vector2Int(Screen.currentResolution.width, Screen.currentResolution.height);
+        }
+
         void Read()
         {
             var desktop = Screen.currentResolution;
             var native = new Vector2Int(desktop.width, desktop.height);
-            sizes = Screen.resolutions.Select(r => new Vector2Int(r.width,r.height)).Append(native)
-                .Distinct().OrderBy(r => r.x).ThenBy(r => r.y).ToArray();
+
             mode = Mathf.Clamp(PlayerPrefs.GetInt(Key+"Mode", System.Array.IndexOf(Modes, Screen.fullScreenMode)),0,2);
             var saved = new Vector2Int(PlayerPrefs.GetInt(Key+"Width",native.x),PlayerPrefs.GetInt(Key+"Height",native.y));
             size = System.Array.IndexOf(sizes,saved);
-            if (size < 0) size = System.Array.IndexOf(sizes,native);
+            if (size < 0) size = Mathf.Max(0, System.Array.IndexOf(sizes,native));
+            resolutionDropdown.ShowValue(size);
             sync = PlayerPrefs.GetInt(Key+"Sync",QualitySettings.vSyncCount) > 0;
-            limit = Mathf.Max(0,System.Array.IndexOf(Limits,PlayerPrefs.GetInt(Key+"Limit",-1)));
+            limit = Mathf.Max(0,System.Array.IndexOf(limits,PlayerPrefs.GetInt(Key+"Limit",-1)));
+
             string wanted = PlayerPrefs.GetString(Key+"Upscaler","unity.auto");
             method = ids.IndexOf(wanted);
             if (method < 0) method = wanted.StartsWith("amd.") ? Mathf.Max(0,ids.FindIndex(id => id.StartsWith("amd."))) : 0;
@@ -188,14 +160,13 @@ namespace MaleSide
         static int Cycle(int i, int d, int count) => (i+d+count)%count;
         void Change(int row, int d)
         {
+            pending = true;
             switch (row)
             {
                 case 0: mode = Cycle(mode,d,3); break;
-                case 1: size = Cycle(size,d,sizes.Length); break;
-                case 2: sync = !sync; break;
-                case 3: limit = Cycle(limit,d,Limits.Length); break;
-                case 4: method = Cycle(method,d,ids.Count); level = Mathf.Max(level,MinLevel); break;
-                case 5: level = MinLevel + Cycle(level-MinLevel,d,5-MinLevel); break;
+                case 1: sync = !sync; break;
+                case 2: method = Cycle(method,d,ids.Count); level = Mathf.Max(level,MinLevel); break;
+                case 3: level = MinLevel + Cycle(level-MinLevel,d,5-MinLevel); break;
             }
             Refresh();
         }
@@ -203,15 +174,13 @@ namespace MaleSide
         void Refresh()
         {
             values[0].text = ModeNames[mode];
-            values[1].text = $"{sizes[size].x} x {sizes[size].y}";
-            values[2].text = sync ? "ON" : "OFF";
-            values[3].text = sync ? "V-SYNC" : limit == 0 ? "UNLIMITED" : Limits[limit].ToString();
-            values[4].text = names[method];
+            values[1].text = sync ? "ON" : "OFF";
+            values[2].text = names[method];
 #if ENABLE_NVIDIA
             if (ids[method] == "nvidia.dlss4")
             {
                 var preset = ChoosePreset(DlssLevels[level]);
-                values[4].text = preset switch
+                values[2].text = preset switch
                 {
                     UnityEngine.NVIDIA.DLSSPreset.Preset_M or UnityEngine.NVIDIA.DLSSPreset.Preset_L => "DLSS 4.5",
                     UnityEngine.NVIDIA.DLSSPreset.Preset_K => "DLSS 4",
@@ -219,25 +188,26 @@ namespace MaleSide
                 };
             }
 #endif
-            values[5].text = method == 0 ? "-" : level != 0 ? Levels[level] :
+            values[3].text = method == 0 ? "-" : level != 0 ? Levels[level] :
                 ids[method].StartsWith("nvidia") ? "DLAA" : ids[method]=="amd.fsr1" ? "NATIVE" : Levels[0];
-            rows[3].interactable = previous[3].interactable = !sync;
-            rows[4].interactable = previous[4].interactable = ids.Count > 1;
-            rows[5].interactable = previous[5].interactable = method != 0;
+            fpsDropdown.ShowValue(limit, sync ? "V-SYNC" : null);
+            rows[2].interactable = previous[2].interactable = ids.Count > 1;
+            rows[3].interactable = previous[3].interactable = method != 0;
         }
 
-        void Apply(bool save)
+        void ApplySetting(bool save)
         {
             var resolution = sizes[size];
             if (!save && !PlayerPrefs.HasKey(Key+"Mode")) return;
             ApplyUpscaler();
             if (save)
             {
+                pending = false;
                 PlayerPrefs.SetInt(Key+"Mode",mode);
                 PlayerPrefs.SetInt(Key+"Width",resolution.x);
                 PlayerPrefs.SetInt(Key+"Height",resolution.y);
                 PlayerPrefs.SetInt(Key+"Sync",sync ? 1 : 0);
-                PlayerPrefs.SetInt(Key+"Limit",Limits[limit]);
+                PlayerPrefs.SetInt(Key+"Limit",limits[limit]);
                 PlayerPrefs.SetString(Key+"Upscaler",ids[method]);
                 PlayerPrefs.SetInt(Key+"Level",level);
                 PlayerPrefs.Save();
@@ -247,7 +217,7 @@ namespace MaleSide
                 Screen.SetResolution(resolution.x,resolution.y,Modes[mode]);
 #endif
             QualitySettings.vSyncCount = sync ? 1 : 0;
-            Application.targetFrameRate = sync ? -1 : Limits[limit];
+            Application.targetFrameRate = sync ? -1 : limits[limit];
         }
 
         void ApplyUpscaler()
@@ -309,6 +279,7 @@ namespace MaleSide
         public void RevertPending()
         {
             if (sizes != null) Read();
+            pending = false;
         }
     }
 }

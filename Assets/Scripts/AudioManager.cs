@@ -27,7 +27,7 @@ namespace MaleSide
         [SerializeField] bool showDebug;
         readonly Dictionary<AudioSource, float> mixLevels = new();
         readonly HashSet<AudioSource> active = new();
-        AudioSource playingMusic, feedback, feed, motor;
+        AudioSource playingMusic, feedback, menuFeedback, feed, motor;
         bool paused;
 
         public float BgmVolume => Mathf.Clamp01(PlayerPrefs.GetFloat(BgmKey, .8f));
@@ -37,6 +37,8 @@ namespace MaleSide
         {
             AudioListener.volume = MasterVolume;
             feedback = CreateEffect();
+            menuFeedback = CreateEffect();
+            menuFeedback.ignoreListenerPause = true;
             if (cctvFeed) feed = CreateEffect(cctvFeed, .24f, true);
             if (ductMotor) motor = CreateEffect(ductMotor, .54f);
             foreach (var emitter in Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include))
@@ -54,8 +56,9 @@ namespace MaleSide
             return source;
         }
 
-        public void PlayMenuSelect() => Play(menuSelect, .46f);
-        public void PlayMenuConfirm() => Play(menuConfirm, .63f);
+        // Menu sounds stay outside the gameplay sources paused by ApplyState.
+        public void PlayMenuSelect() => menuFeedback.PlayOneShot(menuSelect, .46f);
+        public void PlayMenuConfirm() => menuFeedback.PlayOneShot(menuConfirm, .63f);
         public void PlayCameraSwitch() => Play(cameraSwitch, .55f);
         public void PlayFlashlight(bool on) => Play(on ? flashlightOn : flashlightOff, .62f);
         public void PlayHide(bool hidden) => Play(hidden ? hideUnderDesk : leaveDesk, .55f);

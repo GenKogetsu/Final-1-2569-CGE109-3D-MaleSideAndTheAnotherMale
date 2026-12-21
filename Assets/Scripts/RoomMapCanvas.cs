@@ -38,8 +38,16 @@ namespace MaleSide
         {
             floor=value;
             floor9.SetActive(floor==9);floor10.SetActive(floor==10);
-            SetSelected(tab9, selectedFloor, floor == 9);
-            SetSelected(tab10, selectedFloor, floor == 10);
+            SetFloorSelected(tab9, floor == 9);
+            SetFloorSelected(tab10, floor == 10);
+        }
+
+        static void SetFloorSelected(Button button, bool active)
+        {
+            var color = active ? new Color32(72, 235, 220, 255) : Color.white;
+            button.image.overrideSprite = null;
+            button.image.color = color;
+            button.GetComponentInChildren<TMP_Text>(true).color = color;
         }
 
         void SetSelected(Button button, Sprite activeSprite, bool active)

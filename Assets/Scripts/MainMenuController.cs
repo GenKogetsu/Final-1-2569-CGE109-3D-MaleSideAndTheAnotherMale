@@ -29,7 +29,7 @@ namespace MaleSide
             newGame.onClick.AddListener(NewGame);
             continueGame.onClick.AddListener(ContinueGame);
             settings.onClick.AddListener(OpenSettings);
-            back.onClick.AddListener(ReturnHome);
+            audioSettings.Closed += ReturnHome;
             quit.GetComponent<HoldToExit>().Completed.AddListener(BasicSceneEffectController.Instance.OutGame);
             ShowHome();
         }

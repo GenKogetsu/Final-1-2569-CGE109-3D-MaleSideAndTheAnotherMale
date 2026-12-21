@@ -11,6 +11,7 @@ namespace MaleSide
         [SerializeField] Slider timeScale;
         [SerializeField] TMP_Text timeScaleValue;
         [SerializeField] SideDirector director;
+        [SerializeField] Button blackout, repairPower;
 
         public bool IsOpen => panel && panel.activeSelf;
 
@@ -18,37 +19,16 @@ namespace MaleSide
         {
             if (panel) panel.SetActive(false);
 #if UNITY_EDITOR
-            if (!panel) return;
-            var rect = (RectTransform)panel.transform;
-            rect.sizeDelta += new Vector2(0, 60);
-            foreach (RectTransform child in rect) child.anchoredPosition += Vector2.up * 30;
-            var template = panel.GetComponentInChildren<Button>(true);
-            AddPowerButton(template, "BLACKOUT", -128, true);
-            AddPowerButton(template, "REPAIR POWER", 128, false);
+            blackout.onClick.AddListener(() => SetPower(true));
+            repairPower.onClick.AddListener(() => SetPower(false));
 #endif
         }
 
 #if UNITY_EDITOR
-        void AddPowerButton(Button template, string title, float x, bool outage)
+        void SetPower(bool outage)
         {
-            var button = Instantiate(template, panel.transform);
-            button.name = title;
-            var rect = (RectTransform)button.transform;
-            rect.anchoredPosition = new Vector2(x, -187);
-            rect.sizeDelta = new Vector2(246, 44);
-            var label = button.GetComponentInChildren<TMP_Text>();
-            label.text = title;
-            label.enableAutoSizing = true;
-            label.fontSizeMax = 19;
-            label.rectTransform.anchorMin = Vector2.zero;
-            label.rectTransform.anchorMax = Vector2.one;
-            label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-            button.onClick = new Button.ButtonClickedEvent();
-            button.onClick.AddListener(() =>
-            {
-                if (Time.timeScale == 0) Time.timeScale = 1;
-                director.DebugPower(outage);
-            });
+            if (Time.timeScale == 0) Time.timeScale = 1;
+            director.DebugPower(outage);
         }
 #endif
 

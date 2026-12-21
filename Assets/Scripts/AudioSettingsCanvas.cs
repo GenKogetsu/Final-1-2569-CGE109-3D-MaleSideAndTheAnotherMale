@@ -18,10 +18,14 @@ namespace MaleSide
         const string FovKey = "MaleSide.Controls.VerticalFov";
         public float LookMultiplier { get; private set; } = 1f;
         DisplaySettings display;
+        bool pending;
+        float savedLook, savedFov, savedMaster, savedBgm, savedSfx;
+        public System.Action Closed;
 
         void Awake()
         {
             LookMultiplier = Mathf.Clamp(PlayerPrefs.GetFloat(LookKey, 1f), look.minValue, look.maxValue);
+            look.SetValueWithoutNotify(LookMultiplier);
             look.onValueChanged.AddListener(SetLook);
             fov.SetValueWithoutNotify(PlayerPrefs.GetFloat(FovKey, 65));
             ApplyFov(fov.value);
@@ -30,9 +34,35 @@ namespace MaleSide
             bgm.onValueChanged.AddListener(SetBgm);
             sfx.onValueChanged.AddListener(SetSfx);
             back.onClick.AddListener(Close);
-            display = gameObject.AddComponent<DisplaySettings>();
-            display.Init(back);
+            display = panel.GetComponent<DisplaySettings>();
+            panel.SetActive(false);
         }
+
+        void Start()
+        {
+            display.Initialize();
+            display.CloseRequested = CloseConfirmed;
+            display.HasOtherPendingChanges = () => pending;
+            display.ApplyOtherSettings = ApplyPending;
+            display.RevertOtherSettings = RevertPending;
+            foreach (var selectable in panel.GetComponentsInChildren<Selectable>(true))
+            {
+                if (selectable.TryGetComponent<MenuButtonFeedback>(out var feedback))
+                {
+                    feedback.SetAudioManager(audioManager);
+                    continue;
+                }
+                var sound = selectable.gameObject.AddComponent<SettingsSelectableSound>();
+                sound.Initialize(audioManager);
+            }
+            foreach (var button in panel.GetComponentsInChildren<Button>(true))
+            {
+                if (button == back) continue;
+                button.onClick.AddListener(audioManager.PlayMenuConfirm);
+            }
+        }
+
+        void Update() => display.Tick();
 
         void ApplyFov(float value)
         {
@@ -42,21 +72,20 @@ namespace MaleSide
 
         void SetFov(float value)
         {
-            ApplyFov(value);
-            PlayerPrefs.SetFloat(FovKey, value);
+            fovValue.text = value.ToString("0") + "°";
+            pending = true;
         }
 
         void SetLook(float value)
         {
-            LookMultiplier = value;
-            PlayerPrefs.SetFloat(LookKey, value);
             UpdateLabel(lookValue, value);
+            pending = true;
         }
 
         void SetMaster(float value)
         {
-            audioManager.SetMasterVolume(value);
             UpdateLabel(masterValue, value);
+            pending = true;
         }
         public bool IsOpen => panel.activeSelf;
 
@@ -71,39 +100,88 @@ namespace MaleSide
         public void Open()
         {
             SetPauseVisible(false);
-            look.SetValueWithoutNotify(LookMultiplier);
-            master.SetValueWithoutNotify(audioManager.MasterVolume);
+            savedLook = LookMultiplier;
+            savedFov = PlayerPrefs.GetFloat(FovKey, 65);
+            savedMaster = audioManager.MasterVolume;
+            savedBgm = audioManager.BgmVolume;
+            savedSfx = audioManager.SfxVolume;
+            look.SetValueWithoutNotify(savedLook);
+            fov.SetValueWithoutNotify(savedFov);
+            master.SetValueWithoutNotify(savedMaster);
             UpdateLabel(lookValue, look.value);
+            fovValue.text = fov.value.ToString("0") + "°";
             UpdateLabel(masterValue, master.value);
             audioManager.PlayMenuConfirm();
-            bgm.SetValueWithoutNotify(audioManager.BgmVolume);
-            sfx.SetValueWithoutNotify(audioManager.SfxVolume);
+            bgm.SetValueWithoutNotify(savedBgm);
+            sfx.SetValueWithoutNotify(savedSfx);
             UpdateLabel(bgmValue, bgm.value);
             UpdateLabel(sfxValue, sfx.value);
+            pending = false;
             panel.SetActive(true);
             look.Select();
         }
 
         public void Close()
         {
-            display.RevertPending();
             audioManager.PlayMenuConfirm();
+            if (display.ConfirmBack()) return;
+            CloseConfirmed();
+        }
+
+        void CloseConfirmed()
+        {
+            display.RevertPending();
+            RevertPending();
             panel.SetActive(false);
             SetPauseVisible(true);
             if (pauseSettings) pauseSettings.Select();
-            PlayerPrefs.Save();
+            Closed?.Invoke();
         }
 
         public void SetBgm(float value)
         {
-            audioManager.SetBgmVolume(value);
             UpdateLabel(bgmValue, value);
+            pending = true;
         }
 
         public void SetSfx(float value)
         {
-            audioManager.SetSfxVolume(value);
             UpdateLabel(sfxValue, value);
+            pending = true;
+        }
+
+        void ApplyPending()
+        {
+            LookMultiplier = look.value;
+            PlayerPrefs.SetFloat(LookKey, LookMultiplier);
+            ApplyFov(fov.value);
+            PlayerPrefs.SetFloat(FovKey, fov.value);
+            audioManager.SetMasterVolume(master.value);
+            audioManager.SetBgmVolume(bgm.value);
+            audioManager.SetSfxVolume(sfx.value);
+            PlayerPrefs.Save();
+            savedLook = look.value;
+            savedFov = fov.value;
+            savedMaster = master.value;
+            savedBgm = bgm.value;
+            savedSfx = sfx.value;
+            pending = false;
+        }
+
+        void RevertPending()
+        {
+            if (!pending) return;
+            look.SetValueWithoutNotify(savedLook);
+            fov.SetValueWithoutNotify(savedFov);
+            master.SetValueWithoutNotify(savedMaster);
+            bgm.SetValueWithoutNotify(savedBgm);
+            sfx.SetValueWithoutNotify(savedSfx);
+            UpdateLabel(lookValue, look.value);
+            fovValue.text = fov.value.ToString("0") + "°";
+            UpdateLabel(masterValue, master.value);
+            UpdateLabel(bgmValue, bgm.value);
+            UpdateLabel(sfxValue, sfx.value);
+            pending = false;
         }
 
         void UpdateLabel(TMP_Text label, float value) => label.text = string.Format(valueFormat, Mathf.RoundToInt(value * 100));

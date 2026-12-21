@@ -15,6 +15,7 @@ namespace MaleSide
         Vector2 origin;
         bool highlighted;
         float highlightProgress;
+        public void SetAudioManager(AudioManager manager) => audioManager = manager;
         void Awake()
         {
             button = GetComponent<Button>();
