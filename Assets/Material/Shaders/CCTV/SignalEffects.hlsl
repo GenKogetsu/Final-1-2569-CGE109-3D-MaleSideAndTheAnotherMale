@@ -4,9 +4,11 @@
 // Deliberately global so the material cannot override the scene transition.
 float _BlackoutBlend;
 
-float MaleSideSignalRandom(float2 p)
+float MaleSideSignalRandom(float2 cell)
 {
-    return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+    float3 p = frac(float3(cell.xyx) * 0.1031);
+    p += dot(p, p.yzx + 33.33);
+    return frac((p.x + p.y) * p.z);
 }
 
 void CCTVSignal_float(float4 Color, float2 UV, float Time, out float3 Result)
@@ -22,7 +24,8 @@ void CCTVSignal_float(float4 Color, float2 UV, float Time, out float3 Result)
 
 void DeathSignal_float(float2 UV, float Time, out float3 Result)
 {
-    float frame = floor(Time * 25.0);
+    // Bound the offsets so adjacent cells stay distinct even after hours of play.
+    float frame = fmod(floor(Time * 25.0), 4096.0);
     float2 cell = floor(UV * float2(320.0, 180.0));
     float pixel = MaleSideSignalRandom(cell + float2(frame * 11.0, frame * 7.0));
     float row = MaleSideSignalRandom(float2(floor(UV.y * 65.0), frame));

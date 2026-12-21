@@ -60,6 +60,15 @@ namespace MaleSide
 
         void Awake()
         {
+            foreach (var button in GetComponentsInChildren<Button>(true))
+            {
+                var colors = button.colors;
+                if (colors.highlightedColor.g <= colors.highlightedColor.r ||
+                    colors.highlightedColor.b <= colors.highlightedColor.r) continue;
+                colors.selectedColor = colors.pressedColor = colors.normalColor;
+                button.colors = colors;
+            }
+
             if (breakerReset)
             {
                 var trigger = breakerReset.gameObject.AddComponent<EventTrigger>();
@@ -183,17 +192,15 @@ namespace MaleSide
             clock.text = sideDirector.Clock;
             if (sideLabel) sideLabel.text = string.Format(sideFormat, sideDirector.Side);
             string charge = BatteryDisplay.Format(percent);
-            battery.text = sideDirector.BlackoutActive
-                ? $"{charge}   RESET POWER / CAM 07"
-                : $"{batteryText} {charge}";
+            battery.text = $"{batteryText} {charge}";
             if (phoneBattery) phoneBattery.text = battery.text;
             if (!viewing) return;
 
             var current = cameras[cameraIndex];
             cameraName.text = string.Format(cameraFormat, current.Number, current.Floor, current.RoomName);
             if (sideDirector.BlackoutActive)
-                cameraName.text = current.Number == 7 ? "CAM 07  /  STAIR LANDING  /  BREAKER"
-                    : $"CAM {current.Number:00}  /  POWER OFFLINE  ·  RESET AT CAM 07";
+                cameraName.text = current.Number == 7 ? "CAM 07  /  BREAKER"
+                    : "RESET AT CAM 07";
             Set(shockPanel, ViewingShockCamera);
             if (shockLabel) shockLabel.text = string.Format(shockFormat, phaseEnemy.LocationName.ToUpperInvariant());
             shock.interactable = CanShock();

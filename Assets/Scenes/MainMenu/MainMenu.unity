@@ -9,7 +9,7 @@ OcclusionCullingSettings:
     smallestHole: 0.25
     backfaceThreshold: 100
   m_SceneGUID: 018143fe366a50646a440033ca91174b
-  m_OcclusionCullingData: {fileID: 36300000, guid: 443afb8ff05ff1d43b55d05f08be9956, type: 2}
+  m_OcclusionCullingData: {fileID: 36300000, guid: e9d153ff5f071284eacca6eddc4afaae, type: 2}
 --- !u!104 &2
 RenderSettings:
   m_ObjectHideFlags: 0
@@ -9008,13 +9008,77 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1719986321391691982, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2117394123736830700, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3360532231395038382, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4124942147553190398, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4952636738044396158, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
       propertyPath: audioManager
       value: 
       objectReference: {fileID: 1906717578}
+    - target: {fileID: 4977437963038829761, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4977437963038829761, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4977437963038829761, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5449690222099604992, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5449690222099604992, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5449690222099604992, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5996361672642090251, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6021201404326248919, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6021201404326248919, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7111764213088686986, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
       propertyPath: m_Name
       value: Settings
+      objectReference: {fileID: 0}
+    - target: {fileID: 7210110105123262167, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7852407920733904095, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7852407920733904095, guid: 3d315ce5e9fd14148b69a35123de19e0, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
