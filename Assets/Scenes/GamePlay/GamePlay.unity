@@ -101514,7 +101514,7 @@ Transform:
   m_GameObject: {fileID: 1471107835}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0013256274, y: 0.010548609, z: -0.0034235888}
+  m_LocalPosition: {x: -0.0013, y: 0.01055, z: -0.00342}
   m_LocalScale: {x: 1.7313681, y: 1.7313681, z: 1.7313681}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -137483,7 +137483,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: 3efea4dea5b61ac4c95512d71b93fc54, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
