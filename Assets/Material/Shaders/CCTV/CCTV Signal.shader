@@ -17,6 +17,7 @@ Shader "MaleSide/CCTV Signal"
             #pragma vertex vert_img
             #pragma fragment frag
             #include "UnityCG.cginc"
+            #include "SignalEffects.hlsl"
             sampler2D _MainTex;
             float4 _MainTex_TexelSize;
             float _Grain, _Distortion, _SignalTime;
@@ -37,6 +38,10 @@ Shader "MaleSide/CCTV Signal"
                 uv.x += _Distortion * (jitter + 0.35 * sin(uv.y * 70.0 + _SignalTime * 4.0));
                 uv.y += _Distortion * 0.15 * sin(uv.x * 31.0 + _SignalTime * 3.0);
                 float4 color = tex2D(_MainTex, saturate(uv));
+                // Blend night vision before grain in the same pass as the normal feed.
+                float3 feed;
+                CCTVSignal_float(color, uv, _SignalTime, feed);
+                color.rgb = feed;
                 float2 cell = floor(input.uv * max(_MainTex_TexelSize.zw, float2(960.0, 540.0)));
                 float grain = SignalRandom(cell + float2(frame * 11.0, frame * 7.0)) - 0.5;
                 // Work in display space so grain remains subtle even in nearly black areas.

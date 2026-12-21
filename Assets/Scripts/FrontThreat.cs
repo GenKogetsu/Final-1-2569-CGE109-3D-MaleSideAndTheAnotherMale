@@ -22,7 +22,7 @@ namespace MaleSide
         RouteNode[] nodes;
         readonly List<RouteNode> candidates = new();
         float grace, retryDelay;
-        bool canDetour, sabotaging, playingWarning;
+        bool sabotaging, playingWarning;
 
         void Awake() => nodes = FindObjectsByType<RouteNode>();
 
@@ -32,9 +32,9 @@ namespace MaleSide
         {
             current = origin;
             retryDelay = 0;
-            canDetour = sabotaging = false;
+            sabotaging = false;
             ResetPosition(origin.PickStop());
-            NextCheck = firstDelay;
+            NextCheck = FirstDelay(firstDelay);
             step = Step.Waiting;
         }
 
@@ -57,15 +57,11 @@ namespace MaleSide
             {
                 case Step.Waiting:
                     if (!ShouldAct(delta)) break;
-                    if (canDetour)
+                    var breaker = sideDirector.PickBreakerDetour(current);
+                    if (breaker && Travel(breaker, null, optional: true))
                     {
-                        canDetour = false;
-                        var breaker = sideDirector.PickBreakerDetour();
-                        if (breaker && Travel(breaker, null, optional: true))
-                        {
-                            sabotaging = true;
-                            break;
-                        }
+                        sabotaging = true;
+                        break;
                     }
                     var link = current.PickLink();
                     if (link == null)
@@ -98,8 +94,7 @@ namespace MaleSide
                 case Step.Retreating:
                     if (!Advance(delta)) break;
                     current = destination;
-                    canDetour = true;
-                    NextCheck = firstDelay;
+                    NextCheck = FirstDelay(firstDelay);
                     step = Step.Waiting;
                     break;
             }

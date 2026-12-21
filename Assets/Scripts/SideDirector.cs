@@ -50,9 +50,9 @@ namespace MaleSide
         public int Hour => Mathf.Min(15, Minute / 60);
         public string Clock => $"{Minute / 60:00}:{Minute % 60:00}";
         public bool BlackoutActive => blackout && blackout.ActiveOutage;
-        public RouteNode PickBreakerDetour()
+        public RouteNode PickBreakerDetour(RouteNode current)
         {
-            if (!Working || !blackout || blackout.ActiveOutage || !blackout.Breaker) return null;
+            if (!Working || !blackout || !blackout.CanStartOutage || !blackout.Breaker || current == blackout.Breaker) return null;
             return Random.value < tuning.BreakerDetourChance(Side) ? blackout.Breaker : null;
         }
         internal void CompleteBreakerDetour(RouteNode node)
@@ -127,6 +127,17 @@ namespace MaleSide
             if (!Working) DebugStartSide(Side);
             threat.DebugAttack(office.DebugAttackPosition);
         }
+
+        internal void DebugPower(bool outage)
+        {
+            if (!blackout || !Simulating) return;
+            if (!outage) blackout.UpdateReset(true, float.MaxValue);
+            else if (!blackout.ActiveOutage)
+            {
+                blackout.ResetForSide();
+                blackout.StartOutage();
+            }
+        }
 #endif
 
         public void StartSide(int side)
@@ -182,7 +193,6 @@ namespace MaleSide
             jumpscareRemaining = duration;
             LossReason = reason;
             office.CloseTools();
-            office.PrepareForJumpscare();
             if (office.NeedsDeskExit)
             {
                 SetStatus(SideStatus.LeavingDesk);
@@ -196,6 +206,7 @@ namespace MaleSide
 
         void StartKill()
         {
+            office.PrepareForJumpscare();
             bool animate = jumpscareThreat && jumpscareRemaining > 0;
             if (animate)
             {

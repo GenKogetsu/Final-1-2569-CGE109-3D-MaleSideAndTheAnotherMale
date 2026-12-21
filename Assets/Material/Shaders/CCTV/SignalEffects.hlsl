@@ -1,6 +1,9 @@
 #ifndef MALESIDE_SIGNAL_EFFECTS_INCLUDED
 #define MALESIDE_SIGNAL_EFFECTS_INCLUDED
 
+// Deliberately global so the material cannot override the scene transition.
+float _BlackoutBlend;
+
 float MaleSideSignalRandom(float2 p)
 {
     return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
@@ -14,7 +17,7 @@ void CCTVSignal_float(float4 Color, float2 UV, float Time, out float3 Result)
 
     float scan = 0.90 + 0.10 * sin(UV.y * 1100.0);
     float tone = saturate(contrast * scan + 0.015);
-    Result = tone.xxx;
+    Result = lerp(Color.rgb, tone.xxx, _BlackoutBlend);
 }
 
 void DeathSignal_float(float2 UV, float Time, out float3 Result)

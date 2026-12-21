@@ -17,6 +17,7 @@ namespace MaleSide
         const string LookKey = "MaleSide.Controls.LookSensitivity";
         const string FovKey = "MaleSide.Controls.VerticalFov";
         public float LookMultiplier { get; private set; } = 1f;
+        DisplaySettings display;
 
         void Awake()
         {
@@ -29,6 +30,8 @@ namespace MaleSide
             bgm.onValueChanged.AddListener(SetBgm);
             sfx.onValueChanged.AddListener(SetSfx);
             back.onClick.AddListener(Close);
+            display = gameObject.AddComponent<DisplaySettings>();
+            display.Init(back);
         }
 
         void ApplyFov(float value)
@@ -83,6 +86,7 @@ namespace MaleSide
 
         public void Close()
         {
+            display.RevertPending();
             audioManager.PlayMenuConfirm();
             panel.SetActive(false);
             SetPauseVisible(true);

@@ -34,7 +34,7 @@ namespace MaleSide
             pursuitRetries = 0;
             pursuitStallTime = 0;
             ResetPosition(phaseStops[0].position);
-            NextCheck = firstDelay;
+            NextCheck = FirstDelay(firstDelay);
             PlayAnimationState("Idle Phase 0");
         }
 
@@ -61,7 +61,7 @@ namespace MaleSide
                 }
                 if (!Advance(delta)) return;
                 returning = false;
-                NextCheck = firstDelay;
+                NextCheck = FirstDelay(firstDelay);
                 PlayAnimationState("Idle Phase 0");
                 return;
             }
@@ -138,7 +138,7 @@ namespace MaleSide
             StopMovement();
             phase = 3;
             PlayAnimationState("Idle Phase 3");
-            NextCheck = Mathf.Max(1, firstDelay);
+            NextCheck = Mathf.Max(1, FirstDelay(firstDelay));
         }
     }
 }

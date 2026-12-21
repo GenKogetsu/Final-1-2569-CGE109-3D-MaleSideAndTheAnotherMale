@@ -31,14 +31,11 @@ namespace MaleSide
         float originalFov, originalNearClip;
         Quaternion jumpscareAim;
         float shakeTime;
-        const float DeskExitDuration = .42f;
         const float HideDuration = .25f;
         Vector3 hideStart;
         float hideElapsed = HideDuration;
         enum OfficeAction { None, Hide, Phone }
         OfficeAction pendingAction;
-        Vector3 exitStart;
-        float exitElapsed;
         int suppressTorchFrame = -1;
 
         public Vector3 PlayerPosition => eye.position - breathingOffset;
@@ -48,7 +45,7 @@ namespace MaleSide
 #endif
         public bool PhoneOpen => phoneOpen;
         public bool Hidden => hidden;
-        internal bool NeedsDeskExit => hidden || (PlayerPosition - seated.position).sqrMagnitude > .0001f;
+        internal bool NeedsDeskExit => hidden || hideElapsed < HideDuration || (PlayerPosition - seated.position).sqrMagnitude > .0001f;
         public bool FlashlightOn => flashlightOn;
 
         void Awake()
@@ -171,10 +168,15 @@ namespace MaleSide
                 yaw += delta.x;
                 pitch = Mathf.Clamp(pitch - delta.y, -75, 75);
             }
+            UpdateView(Time.deltaTime);
+        }
+
+        void UpdateView(float delta)
+        {
             var anchor = hidden ? underDesk : seated;
-            hideElapsed = Mathf.Min(HideDuration, hideElapsed + Time.deltaTime);
+            hideElapsed = Mathf.Min(HideDuration, hideElapsed + delta);
             var position = Vector3.Lerp(hideStart, anchor.position, Mathf.SmoothStep(0, 1, hideElapsed / HideDuration));
-            breathingPhase = Mathf.Repeat(breathingPhase + Time.deltaTime / breathingPeriod, 1);
+            breathingPhase = Mathf.Repeat(breathingPhase + delta / breathingPeriod, 1);
             float breath = Mathf.Sin(breathingPhase * Mathf.PI * 2);
             breathingOffset = Vector3.up * (breath * breathingHeight);
             eye.position = position + breathingOffset;
@@ -217,22 +219,24 @@ namespace MaleSide
 
         internal void BeginDeskExit()
         {
-            hidden = false;
-            ClearBreathing();
-            exitStart = eye.position;
-            exitElapsed = 0;
-            sideDirector.Audio.PlayHide(false);
+            if (hidden) ToggleHide();
+            else if (hideElapsed >= HideDuration)
+            {
+                hideStart = PlayerPosition;
+                hideElapsed = 0;
+            }
         }
 
         internal bool TickDeskExit(float delta)
         {
-            exitElapsed += delta;
-            float t = Mathf.Clamp01(exitElapsed / DeskExitDuration);
-            // Pull clear of the desk before lifting the camera back to seated height.
-            var position = Vector3.Lerp(exitStart, seated.position, Mathf.SmoothStep(0, 1, t / .62f));
-            position.y = Mathf.Lerp(exitStart.y, seated.position.y, Mathf.SmoothStep(0, 1, (t - .38f) / .62f));
-            eye.position = t >= 1 ? seated.position : position;
-            return t >= 1;
+            // Render the seated view for one frame before the jumpscare takes over.
+            if (hideElapsed >= HideDuration)
+            {
+                ClearBreathing();
+                return true;
+            }
+            UpdateView(delta);
+            return false;
         }
 
         bool HasPower()

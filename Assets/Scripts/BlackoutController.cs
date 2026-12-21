@@ -1,6 +1,9 @@
+using System.Collections.Generic;
 using NaughtyAttributes;
 using UnityEngine;
-using UnityEngine.Rendering;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Jobs;
 
 namespace MaleSide
 {
@@ -9,6 +12,15 @@ namespace MaleSide
         [Header("CAM 07 breaker")]
         [SerializeField] RouteNode breaker;
         [SerializeField, Min(.1f)] float resetSeconds = 4;
+        [SerializeField, Min(0)] float cooldownSeconds = 45;
+        [SerializeField, Min(.1f)] float transitionSeconds = 1;
+        static readonly int BlackoutBlend = Shader.PropertyToID("_BlackoutBlend");
+        static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        static readonly Color DarkColor = new(.025f, .025f, .025f);
+        float cooldownRemaining, transition;
+        public float Blend { get; private set; }
+        internal bool CanStartOutage => !activeOutage && transition == 0 && cooldownRemaining <= 0;
         public float Progress { get; private set; }
         [Header("Scene lighting")]
         [SerializeField] Light[] buildingLights;
@@ -18,22 +30,67 @@ namespace MaleSide
         [SerializeField, Range(0, 1)] float flickerIntensity = .35f;
         [ShowNonSerializedField] bool activeOutage;
 
+        // Run a single small batch inline. Only the main thread touches Unity objects.
+        [BurstCompile]
+        struct BlendLights : IJob
+        {
+            [Unity.Collections.ReadOnly] public NativeArray<float> Original;
+            [WriteOnly] public NativeArray<float> Output;
+            public int BuildingCount;
+            public float Blend;
+
+            public void Execute()
+            {
+                for (int i = 0; i < Original.Length; i++)
+                    Output[i] = Original[i] * (i < BuildingCount ? 1 - Blend : Blend);
+            }
+        }
+
+        Light[] lights;
         bool[] normalEnabled;
-        float[] normalIntensity;
+        NativeArray<float> normalIntensity, blendedIntensity;
         Color ambientColor;
-        AmbientMode ambientMode;
         float ambientIntensity, reflectionIntensity;
-        MaterialPropertyBlock[] originalFixtureBlocks;
-        MaterialPropertyBlock dark;
+        readonly Dictionary<Material, Material> fixtureMaterials = new();
+        Material[] originalMaterials;
+        int flickerIndex = -1;
         Light flickering;
         float nextFlicker, flickerRemaining;
 
         public bool ActiveOutage => activeOutage;
         public RouteNode Breaker => breaker;
 
+        void Awake()
+        {
+            lights = new Light[buildingLights.Length + apparitionLights.Length];
+            buildingLights.CopyTo(lights, 0);
+            apparitionLights.CopyTo(lights, buildingLights.Length);
+            normalEnabled = new bool[lights.Length];
+            normalIntensity = new NativeArray<float>(lights.Length, Allocator.Persistent);
+            blendedIntensity = new NativeArray<float>(lights.Length, Allocator.Persistent);
+            CalculateLights(0);
+            Shader.SetGlobalFloat(BlackoutBlend, 0);
+            originalMaterials = new Material[luminousFixtures.Length];
+            // Share one runtime copy per LED material without editing the project asset.
+            for (int i = 0; i < luminousFixtures.Length; i++)
+            {
+                var fixture = luminousFixtures[i];
+                if (!fixture || !fixture.sharedMaterial) continue;
+                var source = fixture.sharedMaterial;
+                originalMaterials[i] = source;
+                if (!fixtureMaterials.TryGetValue(source, out var copy))
+                {
+                    copy = new Material(source);
+                    fixtureMaterials.Add(source, copy);
+                }
+                fixture.sharedMaterial = copy;
+            }
+        }
+
         public void ResetForSide()
         {
             Restore();
+            cooldownRemaining = 0;
             Progress = 0;
         }
 
@@ -41,20 +98,31 @@ namespace MaleSide
         {
             if (!activeOutage) return;
             Progress = Mathf.MoveTowards(Progress, holding ? 1f : 0f, delta / resetSeconds);
-            if (Progress >= 1) Restore();
+            if (Progress >= 1)
+            {
+                EndFlicker();
+                activeOutage = false;
+                cooldownRemaining = cooldownSeconds;
+            }
         }
 
         public void Tick(float delta)
         {
+            if (!activeOutage) cooldownRemaining = Mathf.Max(0, cooldownRemaining - delta);
+            float target = activeOutage ? 1 : 0;
+            if (transition != target)
+            {
+                transition = Mathf.MoveTowards(transition, target, delta / transitionSeconds);
+                ApplyBlend(Mathf.SmoothStep(0, 1, transition));
+                return;
+            }
             if (!activeOutage) return;
 
             if (flickering)
             {
                 flickerRemaining -= delta;
                 if (flickerRemaining > 0) return;
-                flickering.enabled = false;
-                SetFixture(System.Array.IndexOf(buildingLights, flickering), false);
-                flickering = null;
+                EndFlicker();
                 nextFlicker = Random.value < .45f ? Random.Range(.06f, .18f) : Random.Range(.4f, 1.8f);
                 return;
             }
@@ -67,90 +135,101 @@ namespace MaleSide
             int index = System.Array.IndexOf(buildingLights, flickering);
             if (index < 0 || !normalEnabled[index]) { flickering = null; return; }
             flickering.intensity = normalIntensity[index] * flickerIntensity;
-            flickering.enabled = true;
-            SetFixture(index, true);
+            flickerIndex = index;
+            if (index < originalMaterials.Length && originalMaterials[index] && luminousFixtures[index])
+                luminousFixtures[index].sharedMaterial = originalMaterials[index];
             flickerRemaining = Random.Range(.12f, .32f);
         }
 
         internal void StartOutage()
         {
-            if (activeOutage) return;
+            if (!CanStartOutage) return;
             activeOutage = true;
             Progress = 0;
             ambientColor = RenderSettings.ambientLight;
-            ambientMode = RenderSettings.ambientMode;
             ambientIntensity = RenderSettings.ambientIntensity;
             reflectionIntensity = RenderSettings.reflectionIntensity;
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = Color.black;
-            RenderSettings.ambientIntensity = 0;
-            RenderSettings.reflectionIntensity = 0;
-
-            normalEnabled = new bool[buildingLights.Length];
-            normalIntensity = new float[buildingLights.Length];
-            for (int i = 0; i < buildingLights.Length; i++)
+            for (int i = 0; i < lights.Length; i++)
             {
-                var light = buildingLights[i];
+                var light = lights[i];
                 if (!light) continue;
                 normalEnabled[i] = light.enabled;
                 normalIntensity[i] = light.intensity;
-                light.enabled = false;
             }
-            foreach (var light in apparitionLights)
-                if (light) light.enabled = true;
-            DarkenFixtures();
             nextFlicker = Random.Range(.5f, 2f);
         }
 
-        void DarkenFixtures()
+        void CalculateLights(float blend)
         {
-            if (luminousFixtures == null) return;
-            dark ??= new MaterialPropertyBlock();
-            dark.SetColor("_EmissionColor", Color.black);
-            dark.SetColor("_BaseColor", new Color(.025f, .025f, .025f));
-            originalFixtureBlocks = new MaterialPropertyBlock[luminousFixtures.Length];
-            for (int i = 0; i < luminousFixtures.Length; i++)
+            new BlendLights
             {
-                var fixture = luminousFixtures[i];
-                if (!fixture) continue;
-                var original = new MaterialPropertyBlock();
-                fixture.GetPropertyBlock(original);
-                originalFixtureBlocks[i] = original.isEmpty ? null : original;
-                SetFixture(i, false);
+                Original = normalIntensity,
+                Output = blendedIntensity,
+                BuildingCount = buildingLights.Length,
+                Blend = blend
+            }.Run();
+        }
+
+        void ApplyBlend(float blend)
+        {
+            Blend = blend;
+            Shader.SetGlobalFloat(BlackoutBlend, blend);
+            CalculateLights(blend);
+            for (int i = 0; i < lights.Length; i++)
+            {
+                var light = lights[i];
+                if (!light) continue;
+                // Keep the main light and shadow casters registered even at zero power.
+                // Removing the whole set on the last frame changes URP lighting variants.
+                light.intensity = blend == 0 ? normalIntensity[i] : blendedIntensity[i];
+                if (i >= buildingLights.Length)
+                {
+                    bool visible = blend > 0 || normalEnabled[i];
+                    if (light.enabled != visible) light.enabled = visible;
+                }
+            }
+
+            // GamePlay uses flat ambient lighting. Keep the same lighting mode throughout.
+            RenderSettings.ambientLight = Color.Lerp(ambientColor, Color.black, blend);
+            RenderSettings.ambientIntensity = ambientIntensity * (1 - blend);
+            RenderSettings.reflectionIntensity = reflectionIntensity * (1 - blend);
+            foreach (var pair in fixtureMaterials)
+            {
+                pair.Value.SetColor(EmissionColor, Color.Lerp(pair.Key.GetColor(EmissionColor), Color.black, blend));
+                pair.Value.SetColor(BaseColor, Color.Lerp(pair.Key.GetColor(BaseColor), DarkColor, blend));
             }
         }
 
-        void SetFixture(int index, bool lit)
+        void EndFlicker()
         {
-            if (originalFixtureBlocks == null || index < 0 || index >= originalFixtureBlocks.Length) return;
-            var fixture = luminousFixtures[index];
-            if (fixture) fixture.SetPropertyBlock(lit ? originalFixtureBlocks[index] : dark);
+            if (flickering) flickering.intensity = 0;
+            if (flickerIndex >= 0 && flickerIndex < originalMaterials.Length &&
+                originalMaterials[flickerIndex] && luminousFixtures[flickerIndex])
+                luminousFixtures[flickerIndex].sharedMaterial = fixtureMaterials[originalMaterials[flickerIndex]];
+            flickerIndex = -1;
+            flickering = null;
         }
 
         public void Restore()
         {
-            if (!activeOutage) return;
-            for (int i = 0; i < buildingLights.Length; i++)
-            {
-                var light = buildingLights[i];
-                if (!light) continue;
-                light.intensity = normalIntensity[i];
-                light.enabled = normalEnabled[i];
-            }
-            foreach (var light in apparitionLights)
-                if (light) light.enabled = false;
-            if (originalFixtureBlocks != null)
-                for (int i = 0; i < originalFixtureBlocks.Length; i++)
-                    SetFixture(i, true);
-            originalFixtureBlocks = null;
-            RenderSettings.ambientMode = ambientMode;
-            RenderSettings.ambientLight = ambientColor;
-            RenderSettings.ambientIntensity = ambientIntensity;
-            RenderSettings.reflectionIntensity = reflectionIntensity;
-            flickering = null;
+            if (!activeOutage && transition == 0) return;
+            EndFlicker();
             activeOutage = false;
+            transition = 0;
+            ApplyBlend(0);
         }
 
         void OnDisable() => Restore();
+
+        void OnDestroy()
+        {
+            if (normalIntensity.IsCreated) normalIntensity.Dispose();
+            if (blendedIntensity.IsCreated) blendedIntensity.Dispose();
+            if (originalMaterials == null) return;
+            for (int i = 0; i < originalMaterials.Length; i++)
+                if (luminousFixtures[i] && originalMaterials[i])
+                    luminousFixtures[i].sharedMaterial = originalMaterials[i];
+            foreach (var pair in fixtureMaterials) Destroy(pair.Value);
+        }
     }
 }

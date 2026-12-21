@@ -25,7 +25,7 @@ namespace MaleSide
             route = -1;
             ResetPosition(origin.position);
             step = Step.Waiting;
-            NextCheck = firstDelay;
+            NextCheck = FirstDelay(firstDelay);
         }
 
         public override void Tick(float delta)

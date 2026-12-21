@@ -36,7 +36,7 @@ namespace MaleSide
         [SerializeField, Min(.1f)] float resultFadeSeconds = .7f;
         const float GameOverDelay = 2f;
         Texture normalFeedTexture;
-        RenderTexture lowLightFrame, deathNoiseFrame, signalFrame;
+        RenderTexture deathNoiseFrame, signalFrame;
         Material signalMaterial;
         EventBus eventBus;
         float gameOverTime = -1;
@@ -79,7 +79,15 @@ namespace MaleSide
             }
             if (phase) phase.gameObject.SetActive(false);
             if (liveFeed) normalFeedTexture = liveFeed.texture;
-            if (cctvSignalMaterial) signalMaterial = new Material(cctvSignalMaterial);
+            if (normalFeedTexture && (cctvSignalMaterial || lowLightMaterial))
+            {
+                signalMaterial = new Material(cctvSignalMaterial ? cctvSignalMaterial : lowLightMaterial);
+                signalFrame = new RenderTexture(normalFeedTexture.width, normalFeedTexture.height, 0, RenderTextureFormat.ARGB32);
+                signalFrame.name = "CCTV Signal Frame";
+                var previous = RenderTexture.active;
+                Graphics.Blit(Texture2D.blackTexture, signalFrame, signalMaterial, 0);
+                RenderTexture.active = previous;
+            }
             if (!outcomeGroup && outcome)
             {
                 outcomeGroup = outcome.GetComponent<CanvasGroup>();
@@ -108,7 +116,6 @@ namespace MaleSide
 
         void OnDestroy()
         {
-            ReleaseFrame(lowLightFrame);
             ReleaseFrame(signalFrame);
             ReleaseFrame(deathNoiseFrame);
             if (signalMaterial) Destroy(signalMaterial);
@@ -224,37 +231,16 @@ namespace MaleSide
 
         void UpdateCctv(bool viewing)
         {
-            bool lowLight = viewing && sideDirector.BlackoutActive;
-            if (viewing) CurrentCamera.SetLowLight(lowLight);
+            if (viewing) CurrentCamera.SetLowLight(blackout ? blackout.Blend : 0);
             if (!liveFeed || !normalFeedTexture) return;
-            if (!viewing)
+            if (!viewing || !signalMaterial)
             {
                 liveFeed.texture = normalFeedTexture;
                 return;
             }
-            Texture source = normalFeedTexture;
-            if (lowLight && lowLightMaterial)
-            {
-                if (!lowLightFrame)
-                {
-                    lowLightFrame = new RenderTexture(source.width, source.height, 0, RenderTextureFormat.ARGB32);
-                    lowLightFrame.name = "Blackout CCTV Frame";
-                }
-                Graphics.Blit(source, lowLightFrame, lowLightMaterial, 0);
-                source = lowLightFrame;
-            }
-            if (signalMaterial)
-            {
-                if (!signalFrame)
-                {
-                    signalFrame = new RenderTexture(source.width, source.height, 0, RenderTextureFormat.ARGB32);
-                    signalFrame.name = "CCTV Signal Frame";
-                }
-                signalMaterial.SetFloat("_SignalTime", Time.unscaledTime);
-                Graphics.Blit(source, signalFrame, signalMaterial, 0);
-                source = signalFrame;
-            }
-            liveFeed.texture = source;
+            if (cctvSignalMaterial) signalMaterial.SetFloat("_SignalTime", Time.unscaledTime);
+            Graphics.Blit(normalFeedTexture, signalFrame, signalMaterial, 0);
+            liveFeed.texture = signalFrame;
         }
 
         void DrawDeathNoise()
@@ -266,6 +252,7 @@ namespace MaleSide
                 deathNoiseFrame.name = "Game Over Pixel Noise Frame";
                 deathNoiseFrame.filterMode = FilterMode.Point;
             }
+            deathNoiseMaterial.SetFloat("_SignalTime", Time.unscaledTime);
             Graphics.Blit(Texture2D.whiteTexture, deathNoiseFrame, deathNoiseMaterial, 0);
             deathNoise.texture = deathNoiseFrame;
         }

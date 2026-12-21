@@ -9,14 +9,12 @@ namespace MaleSide
         [SerializeField] string roomName;
         [SerializeField] Camera feed;
         [SerializeField] Light nightVision;
-        [SerializeField] Transform breakerView;
-        Vector3 restFeedPosition;
         [SerializeField, Range(0, 20)] float sweep = 5;
         [SerializeField, Min(1)] float sweepSeconds = 10;
         [SerializeField, Min(1)] float gizmoRange = 8;
         [SerializeField] bool showDebug;
         [ShowNonSerializedField] float sweepAngle;
-        float time;
+        float time, nightVisionIntensity, lowLightBlend;
         Quaternion restRotation, restModelRotation;
 
         public int Number => number;
@@ -27,8 +25,12 @@ namespace MaleSide
         {
             // Imported CCTV models may use mirrored scale. Capture the authored world view.
             restRotation = feed.transform.rotation;
-            restFeedPosition = feed.transform.localPosition;
             restModelRotation = transform.rotation;
+            if (nightVision)
+            {
+                nightVisionIntensity = nightVision.intensity;
+                nightVision.enabled = false;
+            }
             time = Random.Range(0f, sweepSeconds);
             Tick(0f);
         }
@@ -43,21 +45,20 @@ namespace MaleSide
 
         public void View(bool enabled)
         {
-            if (!enabled) SetLowLight(false);
+            if (!enabled) SetLowLight(0);
             if (feed.enabled == enabled) return;
             feed.enabled = enabled;
             SideLog.Info(this, showDebug, nameof(View), enabled ? "Live" : "Off");
         }
 
-        public void SetLowLight(bool enabled)
+        public void SetLowLight(float blend)
         {
-            if (nightVision) nightVision.enabled = enabled;
-            if (!breakerView) return;
-            if (enabled) feed.transform.SetPositionAndRotation(breakerView.position, breakerView.rotation);
-            else
+            if (lowLightBlend == blend) return;
+            lowLightBlend = blend;
+            if (nightVision)
             {
-                feed.transform.localPosition = restFeedPosition;
-                Tick(0);
+                nightVision.intensity = nightVisionIntensity * blend;
+                if (nightVision.enabled != (blend > 0)) nightVision.enabled = blend > 0;
             }
         }
 

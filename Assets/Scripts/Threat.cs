@@ -29,6 +29,7 @@ namespace MaleSide
         [SerializeField, Range(0, 1)] float moveThreshold = .28f;
         [SerializeField] protected bool showDebug;
         [ShowNonSerializedField] float lastRoll, effectiveInterval, effectiveSpeed, checkIn;
+        protected float FirstDelay(float basis) => sideDirector.Tuning.FirstDelay(basis, sideDirector.Side);
         protected float NextCheck { get => checkIn; set => checkIn = value; }
         readonly Queue<Vector3> path = new();
         GhostNavigation navigation;

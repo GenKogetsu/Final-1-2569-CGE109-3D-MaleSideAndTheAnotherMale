@@ -1,5 +1,30 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-2075182643498864692
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3774dde6548aeb649bc201c8f0e598f6, type: 3}
+  m_Name: FSR3Options
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::FSR3Options
+  m_UpscalerId: amd.fsr3
+  m_InjectionPoint: 0
+  m_ResolutionMode: 0
+  m_EnableReactiveMaskPass: 0
+  m_ReactiveMaskUseComponentMax: 0
+  m_ReactiveMaskScale: 1
+  m_ApplyReactiveMaskThreshold: 0
+  m_ReactiveMaskThreshold: 0.2
+  m_ReactiveMaskBinaryValue: 1
+  m_FSR3QualityMode: 1
+  m_EnableSharpening: 0
+  m_Sharpness: 0.92
+  m_EnableDebugChecking: 0
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28,12 +53,26 @@ MonoBehaviour:
   m_MSAA: 1
   m_RenderScale: 1
   m_UpscalingFilter: 0
-  m_ScalingMode: 0
+  m_ScalingMode: 1
   m_SelectedUpscalerName: 
   m_UpscalerPriority:
   - upscalerId: unity.auto
     upscalerName: Auto (Bilinear or Nearest-Neighbor)
-  m_UpscalerOptions: []
+  - upscalerId: nvidia.dlss4
+    upscalerName: Deep Learning Super Sampling 4
+  - upscalerId: amd.fsr4
+    upscalerName: FidelityFX Super Resolution 4
+  - upscalerId: amd.fsr3
+    upscalerName: FidelityFX Super Resolution 3
+  - upscalerId: amd.fsr2
+    upscalerName: FidelityFX Super Resolution 2
+  - upscalerId: amd.fsr1
+    upscalerName: FidelityFX Super Resolution 1.0
+  m_UpscalerOptions:
+  - {fileID: 2147250456940903106}
+  - {fileID: 1627585105271445325}
+  - {fileID: -2075182643498864692}
+  - {fileID: 8696324902286101005}
   m_FsrOverrideSharpness: 0
   m_FsrSharpness: 0.92
   m_EnableLODCrossFade: 1
@@ -114,8 +153,8 @@ MonoBehaviour:
   m_PrefilteringModeForwardPlus: 2
   m_PrefilteringModeDeferredRendering: 0
   m_PrefilteringModeScreenSpaceOcclusion: 1
-  m_PrefilteringModeScreenSpaceReflection: 0
-  m_PrefilterWriteSmoothness: 1
+  m_PrefilteringModeScreenSpaceReflection: 2
+  m_PrefilterWriteSmoothness: 0
   m_PrefilterDebugKeywords: 1
   m_PrefilterWriteRenderingLayers: 1
   m_PrefilterHDROutput: 1
@@ -148,3 +187,79 @@ MonoBehaviour:
   m_Textures:
     blueNoise64LTex: {fileID: 2800000, guid: e3d24661c1e055f45a7560c033dbb837, type: 3}
     bayerMatrixTex: {fileID: 2800000, guid: f9ee4ed84c1d10c49aabb9b210b0fc44, type: 3}
+--- !u!114 &1627585105271445325
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d8302ee23af37341a16d0557d3520d0, type: 3}
+  m_Name: FSR4Options
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::FSR4Options
+  m_UpscalerId: amd.fsr4
+  m_InjectionPoint: 0
+  m_ResolutionMode: 0
+  m_EnableReactiveMaskPass: 0
+  m_ReactiveMaskUseComponentMax: 0
+  m_ReactiveMaskScale: 1
+  m_ApplyReactiveMaskThreshold: 0
+  m_ReactiveMaskThreshold: 0.2
+  m_ReactiveMaskBinaryValue: 1
+  m_FSR4QualityMode: 1
+  m_EnableSharpening: 0
+  m_Sharpness: 0.92
+  m_EnableDebugChecking: 0
+--- !u!114 &2147250456940903106
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dffd75c6cf5e26843be8893fada27a36, type: 3}
+  m_Name: DLSSOptions
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::DLSSOptions
+  m_UpscalerId: nvidia.dlss4
+  m_InjectionPoint: 0
+  m_ResolutionMode: 0
+  m_EnableReactiveMaskPass: 0
+  m_ReactiveMaskUseComponentMax: 0
+  m_ReactiveMaskScale: 1
+  m_ApplyReactiveMaskThreshold: 0
+  m_ReactiveMaskThreshold: 0.2
+  m_ReactiveMaskBinaryValue: 1
+  m_DLSSQualityMode: 2
+  m_DLSSRenderPresetQuality: 4
+  m_DLSSRenderPresetBalanced: 0
+  m_DLSSRenderPresetPerformance: 0
+  m_DLSSRenderPresetUltraPerformance: 0
+  m_DLSSRenderPresetDLAA: 0
+--- !u!114 &8696324902286101005
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b516656c1bb6634192a33e967e54491, type: 3}
+  m_Name: FSR2Options
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::FSR2Options
+  m_UpscalerId: amd.fsr2
+  m_InjectionPoint: 0
+  m_ResolutionMode: 0
+  m_EnableReactiveMaskPass: 0
+  m_ReactiveMaskUseComponentMax: 0
+  m_ReactiveMaskScale: 1
+  m_ApplyReactiveMaskThreshold: 0
+  m_ReactiveMaskThreshold: 0.2
+  m_ReactiveMaskBinaryValue: 1
+  m_FSR2QualityMode: 0
+  m_EnableSharpening: 0
+  m_Sharpness: 0.92
