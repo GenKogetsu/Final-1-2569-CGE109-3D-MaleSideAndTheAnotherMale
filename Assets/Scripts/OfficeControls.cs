@@ -35,7 +35,8 @@ namespace MaleSide
         const float HideDuration = .25f;
         Vector3 hideStart;
         float hideElapsed = HideDuration;
-        bool openPhoneAfterDeskExit;
+        enum OfficeAction { None, Hide, Phone }
+        OfficeAction pendingAction;
         Vector3 exitStart;
         float exitElapsed;
         int suppressTorchFrame = -1;
@@ -158,9 +159,9 @@ namespace MaleSide
                 return;
             }
             if (!sideDirector.Working) return;
-            if (hide.action.WasPressedThisFrame())
-                ToggleHide();
             if (phone.action.WasPressedThisFrame()) TogglePhone();
+            else if (hide.action.WasPressedThisFrame()) pendingAction = OfficeAction.Hide;
+            ProcessPendingAction();
             if (Time.frameCount != suppressTorchFrame && torch.action.WasPressedThisFrame() &&
                 !phoneOpen) ToggleFlashlight();
 
@@ -179,8 +180,6 @@ namespace MaleSide
             eye.position = position + breathingOffset;
             eye.rotation = anchor.rotation * Quaternion.Euler(pitch, yaw, 0);
 
-            if (openPhoneAfterDeskExit && hideElapsed >= HideDuration)
-                TogglePhone();
         }
 
         void ToggleHide()
@@ -188,7 +187,7 @@ namespace MaleSide
             hideStart = PlayerPosition;
             hideElapsed = 0;
             hidden = !hidden;
-            CloseTools();
+            SetFlashlight(false);
             sideDirector.Audio.PlayHide(hidden);
             SideLog.Info(this, showDebug, nameof(Update), hidden ? "Under desk" : "Seated");
         }
@@ -252,19 +251,12 @@ namespace MaleSide
 
         public void TogglePhone()
         {
-            if (!sideDirector.Working) return;
-            if (!HasPower())
-            {
-                openPhoneAfterDeskExit = false;
-                return;
-            }
-            if (hidden)
-            {
-                ToggleHide();
-                openPhoneAfterDeskExit = true;
-                return;
-            }
-            if (openPhoneAfterDeskExit && hideElapsed < HideDuration) return;
+            if (sideDirector.Working) pendingAction = OfficeAction.Phone;
+        }
+
+        void ProcessPendingAction()
+        {
+            if (pendingAction == OfficeAction.None || hideElapsed < HideDuration) return;
             if (phonePresentation && !phonePresentation.IsSettled(phoneOpen)) return;
             if (playerAnimator)
             {
@@ -272,8 +264,24 @@ namespace MaleSide
                 if (playerAnimator.IsInTransition(0) || state.fullPathHash != (phoneOpen ? PhoneRaised : PhoneIdle)
                     || (phoneOpen && state.normalizedTime < 1)) return;
             }
+            if (pendingAction == OfficeAction.Hide && !phoneOpen)
+            {
+                pendingAction = OfficeAction.None;
+                ToggleHide();
+                return;
+            }
+            if (!phoneOpen && !HasPower())
+            {
+                pendingAction = OfficeAction.None;
+                return;
+            }
+            if (hidden)
+            {
+                ToggleHide();
+                return;
+            }
+            if (pendingAction == OfficeAction.Phone) pendingAction = OfficeAction.None;
             phoneOpen = !phoneOpen;
-            openPhoneAfterDeskExit = false;
             if (playerAnimator) playerAnimator.SetBool(PhoneOpenParameter, phoneOpen);
             SetFlashlight(false);
             sideDirector.Audio.SetPhoneOpen(phoneOpen);
@@ -282,7 +290,7 @@ namespace MaleSide
 
         public void CloseTools()
         {
-            openPhoneAfterDeskExit = false;
+            pendingAction = OfficeAction.None;
             if (phoneOpen) sideDirector.Audio.StopFeed();
             phoneOpen = false;
             if (playerAnimator) playerAnimator.SetBool(PhoneOpenParameter, false);

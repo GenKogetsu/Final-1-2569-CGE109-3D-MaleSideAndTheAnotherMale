@@ -24,7 +24,6 @@ namespace MaleSide
         [UnityEngine.Serialization.FormerlySerializedAs("shift"), SerializeField] SideDirector sideDirector;
         [SerializeField] TMP_Text officeUsage, phoneUsage;
         [SerializeField] string officeFormat = "USAGE {0}";
-        [SerializeField] string phoneFormat = "<size=17>BATTERY   /   USAGE</size>\n<size=23>{0}</size>";
         [SerializeField] string squareSpacingTag = "<mspace=22>";
         [SerializeField] Color filledColor = Color.white;
         [SerializeField] Color emptyColor = new(.4f, .482f, .502f);
@@ -50,7 +49,7 @@ namespace MaleSide
                 squares.Append(i < filled ? $"<color=#{ColorUtility.ToHtmlStringRGB(filledColor)}>■</color>" : $"<color=#{ColorUtility.ToHtmlStringRGB(emptyColor)}>□</color>");
             squares.Append("</mspace>");
             officeUsage.text = string.Format(officeFormat, squares);
-            phoneUsage.text = string.Format(phoneFormat, $"{battery}   {squares}");
+            phoneUsage.text = officeUsage.text;
         }
     }
 }

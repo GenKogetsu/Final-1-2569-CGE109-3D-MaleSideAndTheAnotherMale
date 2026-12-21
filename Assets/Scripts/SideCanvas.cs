@@ -16,7 +16,9 @@ namespace MaleSide
         [SerializeField] GameObject hud, phone, pause, outcome, pursuit, shockPanel;
         [SerializeField] TMP_Text clock, sideLabel, battery, officeHint, cameraName, phase, ventA, ventB, result, reason;
         [SerializeField] TMP_Text shockLabel, pursuitLabel;
+        [SerializeField] TMP_Text phoneBattery;
         [SerializeField] Button shock, lockA, lockB;
+        [SerializeField] Sprite lockedDuctA, lockedDuctB;
         [SerializeField] bool showDebug;
         [SerializeField] PhonePresentation phonePresentation;
         [Header("Blackout and game over")]
@@ -177,6 +179,7 @@ namespace MaleSide
             battery.text = sideDirector.BlackoutActive
                 ? $"{charge}   RESET POWER / CAM 07"
                 : $"{batteryText} {charge}";
+            if (phoneBattery) phoneBattery.text = battery.text;
             if (!viewing) return;
 
             var current = cameras[cameraIndex];
@@ -306,6 +309,10 @@ namespace MaleSide
         {
             bool locked = vents.LockedRoute == route;
             bool locking = vents.PendingRoute == route;
+            button.image.overrideSprite = locked ? (route == 0 ? lockedDuctA : lockedDuctB) : null;
+            var colors = button.colors;
+            colors.disabledColor = locked ? Color.white : new Color(.52f, .52f, .52f, .68f);
+            button.colors = colors;
             button.interactable = !locked && !locking;
             label.enabled = locking || locked || !button.image.sprite;
             if (locking)

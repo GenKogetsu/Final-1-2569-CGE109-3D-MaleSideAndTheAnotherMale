@@ -30,8 +30,8 @@ namespace MaleSide
         void Awake()
         {
             if (previewModel) restRotation = previewModel.localRotation;
-            phoneFrame = animator.transform.Find("Phone Frame") as RectTransform;
-            var border = animator.transform.Find("Phone Frame/Feed Border") as RectTransform;
+            phoneFrame = animator.transform.Find("Phone Frame/Telephone Mask") as RectTransform;
+            var border = phoneFrame ? phoneFrame.Find("Live Feed") as RectTransform : null;
             if (border)
             {
                 screenDimmer = new GameObject("Low Battery Dimmer", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
@@ -40,6 +40,7 @@ namespace MaleSide
                 screenDimmer.enabled = false;
                 var rect = screenDimmer.rectTransform;
                 rect.SetParent(phoneFrame, false);
+                rect.SetSiblingIndex(border.GetSiblingIndex() + 1);
                 rect.anchorMin = border.anchorMin;
                 rect.anchorMax = border.anchorMax;
                 rect.pivot = border.pivot;
