@@ -11,8 +11,8 @@ namespace MaleSide
         [SerializeField] Light nightVision;
         [SerializeField] Transform breakerView;
         Vector3 restFeedPosition;
-        [SerializeField, Range(0, 85)] float sweep = 19;
-        [SerializeField, Min(1)] float sweepSeconds = 9;
+        [SerializeField, Range(0, 20)] float sweep = 5;
+        [SerializeField, Min(1)] float sweepSeconds = 10;
         [SerializeField, Min(1)] float gizmoRange = 8;
         [SerializeField] bool showDebug;
         [ShowNonSerializedField] float sweepAngle;

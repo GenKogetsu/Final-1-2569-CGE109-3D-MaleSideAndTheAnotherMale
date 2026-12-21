@@ -13390,8 +13390,8 @@ MonoBehaviour:
   feed: {fileID: 1221349772}
   nightVision: {fileID: 461902979}
   breakerView: {fileID: 0}
-  sweep: 6
-  sweepSeconds: 8.74
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1 &188846355
@@ -46191,8 +46191,8 @@ MonoBehaviour:
   feed: {fileID: 1768572716}
   nightVision: {fileID: 1178447217}
   breakerView: {fileID: 2093830671}
-  sweep: 8
-  sweepSeconds: 10.59
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1001 &657541364
@@ -58730,8 +58730,8 @@ MonoBehaviour:
   feed: {fileID: 385931810}
   nightVision: {fileID: 1809201999}
   breakerView: {fileID: 0}
-  sweep: 20
-  sweepSeconds: 8.74
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1001 &866769585
@@ -64132,8 +64132,8 @@ MonoBehaviour:
   feed: {fileID: 1104456049}
   nightVision: {fileID: 804397123}
   breakerView: {fileID: 0}
-  sweep: 20
-  sweepSeconds: 8.74
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1 &931958785
@@ -70633,8 +70633,8 @@ MonoBehaviour:
   feed: {fileID: 468575310}
   nightVision: {fileID: 973832613}
   breakerView: {fileID: 0}
-  sweep: 20
-  sweepSeconds: 8.74
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1001 &1027056052
@@ -83365,8 +83365,8 @@ MonoBehaviour:
   feed: {fileID: 1437230413}
   nightVision: {fileID: 211284296}
   breakerView: {fileID: 0}
-  sweep: 20
-  sweepSeconds: 9.11
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1001 &1217066093
@@ -84309,8 +84309,8 @@ MonoBehaviour:
   feed: {fileID: 1844513145}
   nightVision: {fileID: 1174015371}
   breakerView: {fileID: 0}
-  sweep: 7
-  sweepSeconds: 10.22
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1001 &1228556983
@@ -88301,8 +88301,8 @@ MonoBehaviour:
   feed: {fileID: 1096742393}
   nightVision: {fileID: 1679087386}
   breakerView: {fileID: 0}
-  sweep: 20
-  sweepSeconds: 8.37
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1001 &1279913868
@@ -90890,8 +90890,8 @@ MonoBehaviour:
   feed: {fileID: 2110535639}
   nightVision: {fileID: 221690127}
   breakerView: {fileID: 0}
-  sweep: 12
-  sweepSeconds: 11.33
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!114 &1312764182 stripped
@@ -111036,8 +111036,8 @@ MonoBehaviour:
   feed: {fileID: 652579211}
   nightVision: {fileID: 2060882634}
   breakerView: {fileID: 0}
-  sweep: 7
-  sweepSeconds: 8.74
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1 &1579853502
@@ -112121,8 +112121,8 @@ MonoBehaviour:
   feed: {fileID: 116113698}
   nightVision: {fileID: 531384874}
   breakerView: {fileID: 0}
-  sweep: 20
-  sweepSeconds: 9.85
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1001 &1595274400
@@ -116346,8 +116346,8 @@ MonoBehaviour:
   feed: {fileID: 749158109}
   nightVision: {fileID: 669677059}
   breakerView: {fileID: 0}
-  sweep: 20
-  sweepSeconds: 9.48
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1001 &1645571305
@@ -136050,8 +136050,8 @@ MonoBehaviour:
   feed: {fileID: 980036648}
   nightVision: {fileID: 1946488123}
   breakerView: {fileID: 0}
-  sweep: 7
-  sweepSeconds: 8.74
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1 &1909336444
@@ -138420,8 +138420,8 @@ MonoBehaviour:
   feed: {fileID: 580638523}
   nightVision: {fileID: 2143918890}
   breakerView: {fileID: 0}
-  sweep: 7
-  sweepSeconds: 8.74
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1 &1946488121
@@ -140790,8 +140790,8 @@ MonoBehaviour:
   feed: {fileID: 1216312956}
   nightVision: {fileID: 420750106}
   breakerView: {fileID: 0}
-  sweep: 12
-  sweepSeconds: 8.74
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1001 &1987667978
@@ -144898,8 +144898,8 @@ MonoBehaviour:
   feed: {fileID: 1759863810}
   nightVision: {fileID: 929469535}
   breakerView: {fileID: 0}
-  sweep: 20
-  sweepSeconds: 8.74
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1 &2034103175
@@ -150849,8 +150849,8 @@ MonoBehaviour:
   feed: {fileID: 517378399}
   nightVision: {fileID: 153640211}
   breakerView: {fileID: 0}
-  sweep: 20
-  sweepSeconds: 8.74
+  sweep: 5
+  sweepSeconds: 10
   gizmoRange: 8
   showDebug: 0
 --- !u!1 &2114153667

@@ -3,6 +3,7 @@ using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Kogetsu.Library.Core;
 
 namespace MaleSide
 {
@@ -23,12 +24,13 @@ namespace MaleSide
         void Awake()
         {
             Time.timeScale=1;
-            Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+            Cursor.lockState=CursorLockMode.None;
+            Cursor.visible=true;
             newGame.onClick.AddListener(NewGame);
             continueGame.onClick.AddListener(ContinueGame);
             settings.onClick.AddListener(OpenSettings);
             back.onClick.AddListener(ReturnHome);
-            quit.GetComponent<HoldToExit>().Completed.AddListener(Application.Quit);
+            quit.GetComponent<HoldToExit>().Completed.AddListener(BasicSceneEffectController.Instance.OutGame);
             ShowHome();
         }
         void Start()=>audioManager.ApplyState(SideStatus.Briefing);
@@ -42,7 +44,11 @@ namespace MaleSide
             ShowHome();
             settings.Select();
         }
-        public void NewGame() { AchievementToast.ResetRun(); PlaySide(1); }
+        public void NewGame() 
+        { 
+            AchievementToast.ResetRun(); 
+            PlaySide(1); 
+        }
         public void ContinueGame() => PlaySide(HighestUnlocked);
         public void ShowHome()
         {
@@ -52,12 +58,15 @@ namespace MaleSide
         public void PlaySide(int side)
         {
             if(side<1 || side>HighestUnlocked)return;
-            PendingSide=side;SceneManager.LoadScene(gameplayScene);
+            PendingSide=side;
+            BasicSceneEffectController.Instance.LoadScene(gameplayScene);
         }
         public static int ConsumeSide(){int side=PendingSide;PendingSide=0;return side;}
         public static void ReturnToMenu()
         {
-            PendingSide=0;Time.timeScale=1;SceneManager.LoadScene("MainMenu");
+            PendingSide=0;
+            Time.timeScale=1;
+            BasicSceneEffectController.Instance.LoadScene("MainMenu");
         }
     }
 }
