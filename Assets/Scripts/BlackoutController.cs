@@ -37,10 +37,10 @@ namespace MaleSide
             Progress = 0;
         }
 
-        public void HoldReset(float delta)
+        public void UpdateReset(bool holding, float delta)
         {
             if (!activeOutage) return;
-            Progress = Mathf.Clamp01(Progress + delta / resetSeconds);
+            Progress = Mathf.MoveTowards(Progress, holding ? 1f : 0f, delta / resetSeconds);
             if (Progress >= 1) Restore();
         }
 

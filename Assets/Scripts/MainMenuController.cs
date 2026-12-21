@@ -36,7 +36,6 @@ namespace MaleSide
         {
             home.SetActive(false);
             audioSettings.Open();
-            back.Select();
         }
         void ReturnHome()
         {

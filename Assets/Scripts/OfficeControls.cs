@@ -167,7 +167,7 @@ namespace MaleSide
 
             if (!phoneOpen)
             {
-                var delta = look.action.ReadValue<Vector2>() * sensitivity;
+                var delta = look.action.ReadValue<Vector2>() * sensitivity * audioSettings.LookMultiplier;
                 yaw += delta.x;
                 pitch = Mathf.Clamp(pitch - delta.y, -75, 75);
             }

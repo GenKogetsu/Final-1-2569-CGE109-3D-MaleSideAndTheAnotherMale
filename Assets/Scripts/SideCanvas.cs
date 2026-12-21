@@ -133,7 +133,7 @@ namespace MaleSide
         {
             var status = sideDirector.Status;
             var working = sideDirector.Working;
-            bool viewing = working && office.PhoneOpen && sideDirector.Battery > 0;
+            bool viewing = (working || status == SideStatus.Paused) && office.PhoneOpen && sideDirector.Battery > 0;
             Set(pause, status == SideStatus.Paused);
             Set(pursuit, status == SideStatus.Pursuit);
             UpdateOutcome(status);
@@ -197,7 +197,7 @@ namespace MaleSide
         void UpdateBreaker(bool viewing)
         {
             if (!breakerReset || !blackout) return;
-            if (viewing && holdingReset) blackout.HoldReset(Time.deltaTime);
+            blackout.UpdateReset(viewing && holdingReset, Time.deltaTime);
             bool visible = viewing && blackout.ActiveOutage;
             Set(breakerReset.gameObject, visible);
             if (!visible)

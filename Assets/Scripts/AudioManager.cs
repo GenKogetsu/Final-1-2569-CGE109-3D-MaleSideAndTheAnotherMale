@@ -8,6 +8,14 @@ namespace MaleSide
     {
         const string BgmKey = "MaleSide.Audio.BGM";
         const string SfxKey = "MaleSide.Audio.SFX";
+        const string MasterKey = "MaleSide.Audio.Master";
+        public float MasterVolume => Mathf.Clamp01(PlayerPrefs.GetFloat(MasterKey, 1f));
+
+        public void SetMasterVolume(float value)
+        {
+            AudioListener.volume = Mathf.Clamp01(value);
+            PlayerPrefs.SetFloat(MasterKey, AudioListener.volume);
+        }
         [SerializeField] AudioMixerGroup bgmGroup, sfxGroup;
         [SerializeField] AudioSource menuMusic, officeAmbience, lossSting;
         [SerializeField] AudioClip menuSelect, menuConfirm;
@@ -27,6 +35,7 @@ namespace MaleSide
 
         void Awake()
         {
+            AudioListener.volume = MasterVolume;
             feedback = CreateEffect();
             if (cctvFeed) feed = CreateEffect(cctvFeed, .24f, true);
             if (ductMotor) motor = CreateEffect(ductMotor, .54f);
