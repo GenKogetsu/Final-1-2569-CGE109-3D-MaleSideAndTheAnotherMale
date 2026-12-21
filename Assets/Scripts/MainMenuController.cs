@@ -10,7 +10,7 @@ namespace MaleSide
     public sealed partial class MainMenuController : MonoBehaviour
     {
         [SerializeField] GameObject home;
-        [SerializeField] Button newGame, continueGame, settings, quit;
+        [SerializeField] Button newGame, continueGame, settings, quit, back;
         [SerializeField] AudioSettingsCanvas audioSettings;
         [SerializeField] AudioManager audioManager;
         [SerializeField] TMP_Text progress;
@@ -26,11 +26,23 @@ namespace MaleSide
             Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
             newGame.onClick.AddListener(NewGame);
             continueGame.onClick.AddListener(ContinueGame);
-            settings.onClick.AddListener(audioSettings.Open);
+            settings.onClick.AddListener(OpenSettings);
+            back.onClick.AddListener(ReturnHome);
             quit.GetComponent<HoldToExit>().Completed.AddListener(Application.Quit);
             ShowHome();
         }
         void Start()=>audioManager.ApplyState(SideStatus.Briefing);
+        void OpenSettings()
+        {
+            home.SetActive(false);
+            audioSettings.Open();
+            back.Select();
+        }
+        void ReturnHome()
+        {
+            ShowHome();
+            settings.Select();
+        }
         public void NewGame() { AchievementToast.ResetRun(); PlaySide(1); }
         public void ContinueGame() => PlaySide(HighestUnlocked);
         public void ShowHome()

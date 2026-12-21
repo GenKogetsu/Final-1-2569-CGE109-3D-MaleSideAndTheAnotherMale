@@ -135838,13 +135838,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7003032642391174204, guid: 5f0dfb7bc8806604984e027b3f729576, type: 3}
-      propertyPath: m_text
-      value: 'v0.11.8
-
-
-'
-      objectReference: {fileID: 0}
     - target: {fileID: 7439621852634969558, guid: 5f0dfb7bc8806604984e027b3f729576, type: 3}
       propertyPath: m_Name
       value: VersionCanvas
