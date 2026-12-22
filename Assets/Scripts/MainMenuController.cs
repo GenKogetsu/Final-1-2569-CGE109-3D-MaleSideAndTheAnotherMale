@@ -12,6 +12,8 @@ namespace MaleSide
     {
         [SerializeField] GameObject home;
         [SerializeField] Button newGame, continueGame, settings, quit, back;
+        [SerializeField] Button credits, creditsBack;
+        [SerializeField] CreditsRoll creditsRoll;
         [SerializeField] AudioSettingsCanvas audioSettings;
         [SerializeField] AudioManager audioManager;
         [SerializeField] TMP_Text progress;
@@ -29,14 +31,39 @@ namespace MaleSide
             newGame.onClick.AddListener(NewGame);
             continueGame.onClick.AddListener(ContinueGame);
             settings.onClick.AddListener(OpenSettings);
+            credits.onClick.AddListener(OpenCredits);
+            creditsBack.onClick.AddListener(CloseCredits);
+            creditsRoll.Finished = ReturnFromCredits;
             audioSettings.Closed += ReturnHome;
             quit.GetComponent<HoldToExit>().Completed.AddListener(BasicSceneEffectController.Instance.OutGame);
             ShowHome();
         }
         void Start()=>audioManager.ApplyState(SideStatus.Briefing);
+        void SetHomeVisible(bool visible)
+        {
+            home.SetActive(visible);
+            credits.gameObject.SetActive(visible);
+        }
+        void OpenCredits()
+        {
+            audioManager.PlayMenuConfirm();
+            SetHomeVisible(false);
+            creditsRoll.gameObject.SetActive(true);
+            creditsBack.Select();
+        }
+        void CloseCredits()
+        {
+            audioManager.PlayMenuConfirm();
+            ReturnFromCredits();
+        }
+        void ReturnFromCredits()
+        {
+            ShowHome();
+            credits.Select();
+        }
         void OpenSettings()
         {
-            home.SetActive(false);
+            SetHomeVisible(false);
             audioSettings.Open();
         }
         void ReturnHome()
@@ -52,7 +79,8 @@ namespace MaleSide
         public void ContinueGame() => PlaySide(HighestUnlocked);
         public void ShowHome()
         {
-            home.SetActive(true);
+            creditsRoll.gameObject.SetActive(false);
+            SetHomeVisible(true);
             progress.text=string.Format(progressFormat,HighestUnlocked,SideTuning.FinalSide);
         }
         public void PlaySide(int side)

@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 444439ef629f9f044ae4a92c1bc270ad, type: 3}
+  m_Name: Thiratham Chuluck 6803031
+  m_EditorClassIdentifier: Assembly-CSharp::MaleSide.CreditsMemberSO
+  member: 1
+  memberGuid: 22173058d863e4a4999bfd760574554f
+  fullName: Thiratham Chuluck
+  studentId: 6803031

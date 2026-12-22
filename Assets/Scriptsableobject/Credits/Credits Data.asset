@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d50d258f840c94b44b2e4560df72180b, type: 3}
+  m_Name: Credits Data
+  m_EditorClassIdentifier: Assembly-CSharp::MaleSide.CreditsDataSO
+  members:
+  - {fileID: 11400000, guid: 22173058d863e4a4999bfd760574554f, type: 2}
+  - {fileID: 0}
+  positions:
+  - {fileID: 11400000, guid: 4847433b623849d4cacdd1cff8c20b30, type: 2}
+  - {fileID: 11400000, guid: 4fff1963bed49cb42821c0e2ca768c65, type: 2}
+  - {fileID: 11400000, guid: e8668d4594e93ca4eb6076ec912b84a3, type: 2}
+  - {fileID: 11400000, guid: 1a158d9ac7d5b0a499dd96c49b74f831, type: 2}
+  - {fileID: 11400000, guid: b62c351c537fc3f42a88fde3f1737c6b, type: 2}
+  - {fileID: 11400000, guid: 50787992458cc98478caac8122a9b81f, type: 2}
+  - {fileID: 11400000, guid: 96cc1c85203bc7d4ebe3bf26bd8526f6, type: 2}
+  - {fileID: 11400000, guid: cac19371ab3c90e459b982816f42650e, type: 2}
+  - {fileID: 11400000, guid: 959c28b727ff5df4ebbc5999856ace17, type: 2}
+  - {fileID: 11400000, guid: 92fce43e9bd151d49a2c2022e4a15faa, type: 2}
+  - {fileID: 11400000, guid: 4794f96f5cb5a75498d214020ccd1634, type: 2}
+  - {fileID: 11400000, guid: 69db4b19664e8e14ea5dd2e9f51f5363, type: 2}
+  - {fileID: 11400000, guid: fe378848ef1044f408e8d3d126ac3442, type: 2}
+  - {fileID: 11400000, guid: 25de89c1a34ba144382ac5dde8527cfc, type: 2}
+  opening: {fileID: 11400000, guid: 6be9d56fdb2bd6d4c9b67f06bea2de47, type: 2}
+  speed: 64
+  startDelay: 1.5
+  endDelay: 0.4

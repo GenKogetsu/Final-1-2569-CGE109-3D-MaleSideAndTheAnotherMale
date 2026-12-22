@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f79e52c4c7813c440a5a46973e84c5c1, type: 3}
+  m_Name: Animator
+  m_EditorClassIdentifier: Assembly-CSharp::MaleSide.CreditsPositionSO
+  title: ANIMATOR
+  members: 
+  style:
+    title:
+      font: {fileID: 11400000, guid: a14e0725908c634428dbd4d34f9643c1, type: 2}
+      size: 24
+      color: {r: 0.9098039, g: 0.43529412, b: 0.41568628, a: 1}
+    fullName:
+      font: {fileID: 11400000, guid: a14e0725908c634428dbd4d34f9643c1, type: 2}
+      size: 34
+      color: {r: 0.9607843, g: 0.9372549, b: 0.89411765, a: 1}
+    studentId:
+      font: {fileID: 11400000, guid: a14e0725908c634428dbd4d34f9643c1, type: 2}
+      size: 20
+      color: {r: 0.7058824, g: 0.7176471, b: 0.76862746, a: 1}
+    sectionSpacing: 100
+    memberSpacing: 32
