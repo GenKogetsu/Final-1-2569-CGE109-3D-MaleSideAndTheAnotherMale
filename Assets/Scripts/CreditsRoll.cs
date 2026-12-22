@@ -11,6 +11,7 @@ namespace MaleSide
         [EditOnInspector, SerializeField] CreditsDataSO data;
         [SerializeField] RectTransform viewport, rollTemplate;
         [SerializeField] TMP_Text title, heading, fullName, studentId;
+        [SerializeField] List<string> specialThanksNames = new();
         RectTransform roll;
         float startDelay, endDelay;
         internal System.Action Finished;
@@ -31,6 +32,8 @@ namespace MaleSide
                     position.members == null || position.members.Count == 0) continue;
                 AddSection(position.title, position.style, position.members);
             }
+            if (specialThanksNames.Count > 0)
+                AddSpecialThanksSection("SPECIAL THANKS", new CreditsSectionStyle());
             LayoutRebuilder.ForceRebuildLayoutImmediate(roll);
             roll.anchoredPosition = Vector2.down * (viewport.rect.height * .12f);
             startDelay = data.startDelay;
@@ -39,6 +42,12 @@ namespace MaleSide
 
         void AddSection(string sectionTitle, CreditsSectionStyle style, List<CreditMember> assigned)
         {
+            if (string.Equals(sectionTitle, "SPECIAL THANKS", System.StringComparison.OrdinalIgnoreCase))
+            {
+                AddSpecialThanksSection(sectionTitle, style);
+                return;
+            }
+
             bool first = true;
             foreach (var person in data.members)
             {
@@ -51,6 +60,21 @@ namespace MaleSide
                 }
                 AddLine(fullName, person.fullName, style.fullName, style.memberSpacing);
                 AddLine(studentId, person.studentId, style.studentId, 10);
+            }
+        }
+
+        void AddSpecialThanksSection(string sectionTitle, CreditsSectionStyle style)
+        {
+            bool first = true;
+            foreach (var name in specialThanksNames)
+            {
+                if (string.IsNullOrWhiteSpace(name)) continue;
+                if (first)
+                {
+                    AddLine(heading, sectionTitle, style.title, style.sectionSpacing);
+                    first = false;
+                }
+                AddLine(fullName, name, style.fullName, style.memberSpacing);
             }
         }
 

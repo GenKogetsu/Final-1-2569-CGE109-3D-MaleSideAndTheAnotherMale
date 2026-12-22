@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sound Designer
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.CreditsPositionSO
   title: SOUND DESIGNER
-  members: 
+  members: 00000000i
   style:
     title:
       font: {fileID: 11400000, guid: a14e0725908c634428dbd4d34f9643c1, type: 2}

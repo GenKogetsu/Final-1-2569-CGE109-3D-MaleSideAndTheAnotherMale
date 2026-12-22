@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 444439ef629f9f044ae4a92c1bc270ad, type: 3}
-  m_Name: He
+  m_Name: Thanat Meechaithana 6802793
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.CreditsMemberSO
-  member: 2
-  memberGuid: 701fcc0f9a2d76e45bc496b15dd6cc5d
-  fullName: Thiratham Chuluck
-  studentId: 6803031
+  member: 4
+  memberGuid: a86bff0bb07c90c48878c244cc89fb55
+  fullName: 'Thanat Meechaithana '
+  studentId: 6802793

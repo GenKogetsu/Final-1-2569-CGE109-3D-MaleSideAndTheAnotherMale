@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Game Designer
   m_EditorClassIdentifier: Assembly-CSharp::MaleSide.CreditsPositionSO
   title: GAME DESIGNER
-  members: 00000000i
+  members: 04000000i
   style:
     title:
       font: {fileID: 11400000, guid: a14e0725908c634428dbd4d34f9643c1, type: 2}

@@ -5,5 +5,8 @@ namespace MaleSide
     {
         None = 0,
         Member01 = 1,
+        Member02 = 2,
+        Member03 = 3,
+        Member04 = 4,
     }
 }
